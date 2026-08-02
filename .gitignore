@@ -1,0 +1,61 @@
+# ========================
+# Dependencies & Build
+# ========================
+node_modules/
+.next/
+dist/
+build/
+*.tsbuildinfo
+
+# ========================
+# Environment & Secrets
+# ========================
+.env
+.env.local
+.env.*.local
+
+# ========================
+# Python
+# ========================
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+ml_backend/venv/
+
+# ========================
+# ML Large Model Files (2.6 GB each — downloaded from GDrive on Render boot)
+# ========================
+ml_backend/best_model.joblib
+ml_backend/model.pkl
+ml_backend/random_forest_200.pkl
+
+# ========================
+# ML Training Data & Scripts (not needed in production)
+# ========================
+ml_backend/label_encoder.pkl
+ml_backend/feature_names.pkl
+ml_backend/drive_dataset.csv
+ml_backend/rf_200_metrics.json
+ml_backend/download_and_train.py
+ml_backend/train_models.py
+
+# ========================
+# Backup Archives
+# ========================
+*.tar
+*.zip
+
+# ========================
+# Legacy / Unused
+# ========================
+backend/
+
+# ========================
+# Misc
+# ========================
+*.log
+md-to-pdf-output.txt
+.DS_Store
+Thumbs.db

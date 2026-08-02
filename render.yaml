@@ -1,0 +1,77 @@
+# ============================================
+# MedAssist AI — Render.com Blueprint
+# Deploys 2 services:
+#   1. Next.js Frontend (Web Service)
+#   2. Python FastAPI ML Backend (Web Service)
+# ============================================
+
+services:
+  # ─── SERVICE 1: Next.js Frontend ───
+  - type: web
+    name: medassist-frontend
+    runtime: node
+    region: oregon
+    plan: starter
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      # Firebase Client
+      - key: NEXT_PUBLIC_FIREBASE_API_KEY
+        sync: false
+      - key: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+        sync: false
+      - key: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+        sync: false
+      - key: NEXT_PUBLIC_FIREBASE_APP_ID
+        sync: false
+      # Firebase Admin
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY
+        sync: false
+      # GitHub OAuth
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      # Email
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_APP_PASSWORD
+        sync: false
+      # Groq LLM
+      - key: GROQ_API_KEY
+        sync: false
+      # ML Backend Internal URL (auto-linked to the Python service)
+      - key: ML_BACKEND_URL
+        fromService:
+          name: medassist-ml-backend
+          type: web
+          property: hostPort
+      # Production port
+      - key: PORT
+        value: 3000
+
+  # ─── SERVICE 2: Python ML Backend ───
+  - type: web
+    name: medassist-ml-backend
+    runtime: python
+    region: oregon
+    plan: starter plus
+    rootDir: ml_backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python start.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      # Google Drive File ID for best_model.joblib (downloaded on first boot)
+      - key: MODEL_GDRIVE_FILE_ID
+        sync: false
+
