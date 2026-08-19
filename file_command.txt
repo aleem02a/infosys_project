@@ -1,0 +1,10 @@
+to start the website on docker cd D:\infosys_project
+$env:DOCKER_API_VERSION = "1.45"
+docker-compose up -d
+-------------------------------------------
+to sync the changes directly into docker # 1. Copy the updated build & source directly into the running container
+docker cp D:\infosys_project\frontend\.next infosys_project-frontend-1:/app/frontend/
+docker cp D:\infosys_project\frontend\src infosys_project-frontend-1:/app/frontend/
+
+# 2. Restart the frontend container (takes ~2 seconds)
+docker restart infosys_project-frontend-1

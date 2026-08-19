@@ -18,7 +18,7 @@ export default function MedicalHistory() {
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !db) return;
     const q = query(
       collection(db, `users/${user.uid}/medicalHistory`),
       orderBy("date", "desc")

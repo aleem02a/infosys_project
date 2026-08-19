@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { AnalysisWizard } from "@/components/analysis/analysis-wizard";
+import { ReportActionButtons } from "@/components/analysis/report-action-buttons";
 
 // ─── Symptom Lists ───
 
@@ -266,23 +267,23 @@ export default function SymptomCheckerPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-muted/50 p-1 rounded-xl border border-border/40 shrink-0">
+        <div className="flex items-center gap-1.5 bg-muted/40 p-1.5 rounded-2xl border border-border/50 shrink-0 shadow-inner">
           <button
             onClick={() => setViewOption("option1")}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98] ${
               viewOption === "option1"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground hover:bg-card/50"
+                ? "bg-gradient-to-r from-blue-600 to-primary text-white shadow-md shadow-primary/25 font-bold"
+                : "text-muted-foreground hover:text-foreground hover:bg-card/70"
             }`}
           >
             <ListFilter className="h-3.5 w-3.5" /> Option 1: AI Symptom Checker (All-in-One)
           </button>
           <button
             onClick={() => setViewOption("option2")}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98] ${
               viewOption === "option2"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground hover:bg-card/50"
+                ? "bg-gradient-to-r from-blue-600 to-primary text-white shadow-md shadow-primary/25 font-bold"
+                : "text-muted-foreground hover:text-foreground hover:bg-card/70"
             }`}
           >
             <Layers className="h-3.5 w-3.5" /> Option 2: Step-by-Step Analysis Wizard
@@ -314,6 +315,18 @@ export default function SymptomCheckerPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              {result && (
+                <ReportActionButtons
+                  reportData={{
+                    ...result,
+                    patientName: fullName || "Patient",
+                    age,
+                    gender,
+                    bloodGroup,
+                    symptoms: selectedSymptoms.map(s => ({ name: s, severity: "Active", duration: duration || "Present" })),
+                  }}
+                />
+              )}
               <Button onClick={handleReset} variant="outline" size="sm" className="rounded-xl">
                 <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Reset
               </Button>
@@ -491,21 +504,25 @@ export default function SymptomCheckerPage() {
 
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2.5">Popular Symptoms</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                       {filteredSymptoms.map(sym => {
                         const isSelected = selectedSymptoms.includes(sym);
                         return (
                           <button
                             key={sym}
                             onClick={() => toggleSymptom(sym)}
-                            className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-semibold transition-all text-left ${
+                            className={`group flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold transition-all duration-200 text-left cursor-pointer hover:scale-[1.03] active:scale-[0.97] ${
                               isSelected
-                                ? "border-primary bg-primary/15 text-primary shadow-sm"
-                                : "border-border/50 bg-card/60 hover:bg-card text-foreground"
+                                ? "border-primary bg-primary/15 text-primary shadow-sm shadow-primary/15 ring-1 ring-primary/40 font-bold"
+                                : "border-border/60 bg-card/60 hover:bg-card hover:border-primary/40 hover:shadow-xs text-foreground"
                             }`}
                           >
-                            <span className={`h-4 w-4 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40"}`}>
-                              {isSelected && <CheckCircle2 className="h-3 w-3" />}
+                            <span className={`h-4 w-4 rounded-full border flex items-center justify-center shrink-0 transition-all duration-200 ${
+                              isSelected 
+                                ? "border-primary bg-primary text-primary-foreground scale-110 shadow-xs shadow-primary/40" 
+                                : "border-muted-foreground/40 group-hover:border-primary/60 group-hover:scale-105"
+                            }`}>
+                              {isSelected && <CheckCircle2 className="h-3.5 w-3.5 animate-in zoom-in-50 duration-200" />}
                             </span>
                             <span className="truncate">{sym}</span>
                           </button>
@@ -517,9 +534,11 @@ export default function SymptomCheckerPage() {
                   {!symptomSearch && (
                     <button
                       onClick={() => setShowAllSymptoms(prev => !prev)}
-                      className="text-xs font-bold text-primary hover:underline flex items-center gap-1 pt-1"
+                      className="group text-xs font-bold text-primary hover:text-primary/80 flex items-center gap-1.5 pt-1 transition-all duration-200 hover:translate-x-0.5 cursor-pointer"
                     >
-                      {showAllSymptoms ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                      <span className="transition-transform duration-200 group-hover:scale-110">
+                        {showAllSymptoms ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                      </span>
                       {showAllSymptoms ? "Show Less" : "View More Symptoms"}
                     </button>
                   )}
@@ -553,19 +572,19 @@ export default function SymptomCheckerPage() {
                       max="100"
                       value={severityValue}
                       onChange={e => setSeverityValue(parseInt(e.target.value))}
-                      className="w-full accent-primary h-2 bg-muted rounded-lg cursor-pointer"
+                      className="w-full accent-primary h-2 bg-muted rounded-lg cursor-pointer transition-all hover:brightness-110"
                     />
                     <div className="flex justify-between text-[10px] text-muted-foreground font-semibold mt-1">
-                      <span>Mild</span>
-                      <span>Moderate</span>
-                      <span>Severe</span>
+                      <span className={severityValue <= 33 ? "text-primary font-bold" : ""}>Mild</span>
+                      <span className={severityValue > 33 && severityValue <= 66 ? "text-primary font-bold" : ""}>Moderate</span>
+                      <span className={severityValue > 66 ? "text-primary font-bold" : ""}>Severe</span>
                     </div>
                   </div>
                 </div>
 
                 {/* 4. Upload Medical Reports */}
                 <div className="glass-card rounded-2xl p-6 border border-border/50 space-y-3 text-center shadow-sm">
-                  <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                  <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto transition-transform duration-300 hover:scale-110">
                     <FileText className="h-5 w-5" />
                   </div>
                   <h3 className="text-sm font-bold">Not Sure About Symptoms?</h3>
@@ -585,9 +604,13 @@ export default function SymptomCheckerPage() {
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
                     variant="outline"
-                    className="w-full rounded-xl gap-2"
+                    className="group w-full rounded-xl gap-2 hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
                   >
-                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                    {isUploading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Upload className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
+                    )}
                     {isUploading ? "Extracting Symptoms..." : "Upload Reports / Scans"}
                   </Button>
 
@@ -595,7 +618,7 @@ export default function SymptomCheckerPage() {
                     <div className="pt-2 space-y-1.5 text-left">
                       <p className="text-[10px] font-bold uppercase text-muted-foreground">Attached Files ({uploadedReports.length})</p>
                       {uploadedReports.map((file, i) => (
-                        <div key={i} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border bg-muted/40 text-xs">
+                        <div key={i} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border bg-muted/40 text-xs animate-in fade-in slide-in-from-top-1">
                           <span className="truncate max-w-[180px] font-medium">{file.name}</span>
                           <span className="text-[10px] text-emerald-400 font-bold">✓ Attached</span>
                         </div>
@@ -617,15 +640,23 @@ export default function SymptomCheckerPage() {
                 </p>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <Button onClick={handleReset} variant="outline" className="rounded-xl">
-                  <RotateCcw className="mr-2 h-4 w-4" /> Reset
+                <Button 
+                  onClick={handleReset} 
+                  variant="outline" 
+                  className="group rounded-xl hover:border-border hover:bg-muted/70 transition-all hover:scale-105 active:scale-95"
+                >
+                  <RotateCcw className="mr-2 h-4 w-4 transition-transform duration-500 ease-out group-hover:-rotate-180" /> Reset
                 </Button>
                 <Button
                   onClick={handleAnalyze}
                   disabled={isAnalyzing}
-                  className="rounded-xl bg-primary text-primary-foreground shadow-md hover:bg-primary/90 px-6"
+                  className="group rounded-xl bg-gradient-to-r from-blue-600 via-primary to-indigo-600 hover:from-blue-500 hover:via-primary hover:to-indigo-500 text-white font-bold shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all duration-200 hover:scale-105 active:scale-95 px-6"
                 >
-                  {isAnalyzing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Brain className="mr-2 h-4 w-4" />}
+                  {isAnalyzing ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Brain className="mr-2 h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
+                  )}
                   {isAnalyzing ? "Analyzing ML Model..." : "Analyze Symptoms"}
                 </Button>
               </div>

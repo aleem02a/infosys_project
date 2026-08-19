@@ -48,7 +48,7 @@ export default function UpdateMetricsModal({ isOpen, onClose, userId, existingMe
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userId) return;
+    if (!db || !userId) return;
     
     setLoading(true);
     try {

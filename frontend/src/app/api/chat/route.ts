@@ -21,7 +21,8 @@ export async function POST(req: Request) {
     }
 
     // 2. Validate API Key
-    const groqApiKey = process.env.GROQ_API_KEY;
+    const groqApiKey = (process.env.GROQ_API_KEY || "").trim().replace(/^["']|["']$/g, "");
+
     if (!groqApiKey) {
       const res = NextResponse.json(
         { error: "GROQ_API_KEY environment variable is missing on the server." },
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
     }
 
     // Selected model or default
-    const selectedModel = model || "llama-3.3-70b-versatile";
+    const selectedModel = model || "openai/gpt-oss-20b";
 
     // 4. Dataset context retrieval & AI Brain Memory retrieval
     const datasetContext = getDatasetContextString();
@@ -53,10 +54,17 @@ export async function POST(req: Request) {
       ? "\n\nREASONING MODE ENABLED: Include a brief structured block starting with <thinking> and ending with </thinking> detailing clinical analysis."
       : "";
 
-    const imageRule = "IMAGE GENERATION RULE: ONLY include the medical image tag formatted as " +
-      "![Medical Illustration: Condition](/api/generate-medical-image?prompt=condition) " +
-      "IF AND ONLY IF the user explicitly asks you to generate an image, create an image, draw a diagram, show a picture, or visualize. " +
-      "Do NOT include an image tag for standard text questions unless requested.";
+    const imageRule = "CRITICAL MEDICAL IMAGE & DIAGRAM INSTRUCTION:\n" +
+      "If the user asks to generate, show, view, create, display, or draw an image, diagram, illustration, picture, scan, x-ray, anatomy visual, or visual chart of ANY disease, body part, organ, or medical topic:\n" +
+      "You MUST include on its own standalone line the exact markdown image tag formatted as:\n" +
+      "![Medical Illustration: Topic](/api/generate-medical-image?prompt=topic_name)\n" +
+      "Examples:\n" +
+      "- For heart: ![Medical Illustration: Heart Anatomy](/api/generate-medical-image?prompt=heart)\n" +
+      "- For brain: ![Medical Illustration: Brain Structure](/api/generate-medical-image?prompt=brain)\n" +
+      "- For asthma: ![Medical Illustration: Asthma Airways](/api/generate-medical-image?prompt=asthma)\n" +
+      "- For lungs: ![Medical Illustration: Lungs Respiratory](/api/generate-medical-image?prompt=lungs)\n" +
+      "- For skin/diabetes/etc: ![Medical Illustration: Topic Name](/api/generate-medical-image?prompt=topic_name)\n" +
+      "Always provide this markdown image tag whenever any image or diagram is requested by the user!";
 
     const linksRule = "AUTHORITATIVE CITATION LINKS INSTRUCTION: Always provide 1-2 clickable markdown reference links to official health organizations " +
       "(CDC, NIH MedlinePlus, WHO, PubMed) when discussing conditions or treatments.";
@@ -81,19 +89,23 @@ export async function POST(req: Request) {
       datasetContext + "\n" +
       "--- END OF MEDICAL DATASET ---";
 
+    const validMessages = messages
+      .filter((msg: any) => msg && typeof msg.content === "string" && msg.content.trim().length > 0)
+      .map((msg: any) => ({
+        role: msg.role === "bot" || msg.role === "assistant" ? "assistant" : "user",
+        content: sanitizeText(msg.content.trim()),
+      }));
+
     const formattedMessages = [
       {
         role: "system",
         content: systemPrompt,
       },
-      ...messages.map((msg: any) => ({
-        role: msg.role === "bot" ? "assistant" : "user",
-        content: sanitizeText(msg.content || ""),
-      })),
+      ...validMessages,
     ];
 
     // 5. Execute Auto-Recovery Model Cascade
-    const { responseText, modelUsed, recovered } =
+    const { responseText, modelUsed, recovered, debugError } =
       await executeGroqCascadeCompletion(groqApiKey, formattedMessages, {
         primaryModel: selectedModel,
       });
@@ -114,6 +126,7 @@ export async function POST(req: Request) {
       meta: {
         modelUsed,
         recovered,
+        debugError: debugError || undefined,
         timestamp: new Date().toISOString(),
       },
     });

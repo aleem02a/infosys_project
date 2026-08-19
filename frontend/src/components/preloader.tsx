@@ -8,11 +8,20 @@ export function Preloader() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // A fast, premium short delay to provide a smooth reveal
+    // Fast 300ms reveal so it never hangs on slow tunnels
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 700);
-    return () => clearTimeout(timer);
+    }, 300);
+
+    const handleDismiss = () => setLoading(false);
+    window.addEventListener("click", handleDismiss);
+    window.addEventListener("touchstart", handleDismiss);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("click", handleDismiss);
+      window.removeEventListener("touchstart", handleDismiss);
+    };
   }, []);
 
   return (

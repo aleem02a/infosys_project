@@ -1,22 +1,25 @@
 # ============================================
-# MedAssist AI — Render.com Blueprint
-# Deploys 2 services:
-#   1. Next.js Frontend (Web Service)
-#   2. Python FastAPI ML Backend (Web Service)
+# MedAssist AI — Render.com Docker Blueprint
+# Deploys 2 Docker Web Services:
+#   1. Next.js Frontend (Docker)
+#   2. Python FastAPI ML Backend (Docker)
 # ============================================
 
 services:
   # ─── SERVICE 1: Next.js Frontend ───
   - type: web
     name: medassist-frontend
-    runtime: node
+    env: docker
+    dockerfilePath: ./Dockerfile.frontend
+    dockerContext: .
     region: oregon
     plan: starter
-    rootDir: frontend
-    buildCommand: npm install && npm run build
-    startCommand: npm run start
     envVars:
-      # Firebase Client
+      # Groq AI Assistant LLM Key
+      - key: GROQ_API_KEY
+        sync: false
+
+      # Firebase Client Keys
       - key: NEXT_PUBLIC_FIREBASE_API_KEY
         sync: false
       - key: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
@@ -29,49 +32,45 @@ services:
         sync: false
       - key: NEXT_PUBLIC_FIREBASE_APP_ID
         sync: false
-      # Firebase Admin
+
+      # Firebase Admin SDK Keys
       - key: FIREBASE_PROJECT_ID
         sync: false
       - key: FIREBASE_CLIENT_EMAIL
         sync: false
       - key: FIREBASE_PRIVATE_KEY
         sync: false
+
       # GitHub OAuth
       - key: GITHUB_CLIENT_ID
         sync: false
       - key: GITHUB_CLIENT_SECRET
         sync: false
-      # Email
+
+      # Email Notifications
       - key: EMAIL_USER
         sync: false
       - key: EMAIL_APP_PASSWORD
         sync: false
-      # Groq LLM
-      - key: GROQ_API_KEY
-        sync: false
-      # ML Backend Internal URL (auto-linked to the Python service)
+
+      # Internal Private Network URL connecting to ML Backend
       - key: ML_BACKEND_URL
         fromService:
           name: medassist-ml-backend
           type: web
           property: hostPort
-      # Production port
-      - key: PORT
-        value: 3000
 
-  # ─── SERVICE 2: Python ML Backend ───
+  # ─── SERVICE 2: Python FastAPI ML Backend ───
   - type: web
     name: medassist-ml-backend
-    runtime: python
+    env: docker
+    dockerfilePath: ./Dockerfile.ml_backend
+    dockerContext: .
     region: oregon
     plan: starter plus
-    rootDir: ml_backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: python start.py
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.9"
-      # Google Drive File ID for best_model.joblib (downloaded on first boot)
+      # Google Drive File ID for best_model.joblib (auto-downloaded on boot)
       - key: MODEL_GDRIVE_FILE_ID
         sync: false
-

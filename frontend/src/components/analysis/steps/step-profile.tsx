@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 
 export function StepProfile({ onNext }: { onNext: () => void }) {
   return (
@@ -78,9 +79,14 @@ export function StepProfile({ onNext }: { onNext: () => void }) {
         </div>
       </div>
 
-      <div className="pt-6 mt-auto flex justify-end">
-        <Button size="lg" onClick={onNext} className="w-full sm:w-auto">
-          Continue
+      <div className="pt-6 mt-auto flex justify-end border-t border-border/40">
+        <Button 
+          size="lg" 
+          onClick={onNext} 
+          className="w-full sm:w-auto rounded-xl font-bold bg-gradient-to-r from-blue-600 to-primary hover:from-blue-500 hover:to-primary text-white shadow-md shadow-primary/20 hover:shadow-primary/40 transition-all hover:scale-105 active:scale-95 px-7 gap-2"
+        >
+          <span>Continue</span>
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/button:translate-x-1" />
         </Button>
       </div>
     </div>

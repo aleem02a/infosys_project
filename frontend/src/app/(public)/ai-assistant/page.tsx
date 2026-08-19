@@ -76,7 +76,7 @@ const initialMessage: Message = {
   content:
     "Hello! I'm **MedAssist AI**, your intelligent medical companion. I can help you analyze symptoms, interpret lab reports, check drug interactions, and review medical documents.\n\n*How can I assist your health query today?*",
   meta: {
-    modelUsed: "llama-3.3-70b",
+    modelUsed: "GPT-OSS 120B",
     latencyMs: 110,
   },
 };
@@ -534,6 +534,9 @@ export default function ChatPage() {
       // Strictly detect if the user's prompt specifically requests a PDF document or export
       const isPdfRequested = /\b(generate|create|make|download|export|get|give|view|show|print)\b.*\b(pdf|report|document)\b|\b(pdf)\b/i.test(trimmed);
 
+      // Strictly detect if the user's prompt requests an image, diagram, anatomy, or visual illustration
+      const isImageRequested = /\b(generate|show|draw|display|give|create|view|see|visualize|picture|diagram|image|illustration|photo|scan|x-ray|anatomy)\b.*\b(image|diagram|picture|illustration|photo|visual|scan|x-ray|anatomy|graphic|sketch)\b|\b(image of|diagram of|picture of|illustration of|visual of|draw |show me |display )\b/i.test(trimmed);
+
       let rawContent = data.message || data.reply || "No response received.";
 
       // Override LLM refusal message if LLM claims it cannot generate PDFs
@@ -541,6 +544,18 @@ export default function ChatPage() {
         if (/not capable|cannot generate|unable to generate|don't have the ability|can't create pdf/i.test(rawContent)) {
           rawContent = "📄 **Clinical PDF Report Ready**: I have compiled an official PDF document summary of our consultation. You can preview or download your report using the interactive PDF card below.";
         }
+      }
+
+      // Ensure Medical Image Card is ALWAYS injected when requested, even on new chats
+      const hasImageTag = /!?\[.*?\]\((\/api\/generate-medical-image|https?:)/i.test(rawContent) || rawContent.includes("/api/generate-medical-image");
+      if (isImageRequested && !hasImageTag) {
+        let topic = trimmed
+          .replace(/\b(please|can you|could you|generate|show|draw|display|give|create|view|see|visualize|picture|diagram|image|illustration|photo|scan|x-ray|anatomy|graphic|of|me|a|an|the)\b/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!topic || topic.length < 2) topic = "medical condition";
+
+        rawContent = `${rawContent}\n\n![Medical Illustration: ${topic}](/api/generate-medical-image?prompt=${encodeURIComponent(topic)})`;
       }
 
       const botMsg: Message = {

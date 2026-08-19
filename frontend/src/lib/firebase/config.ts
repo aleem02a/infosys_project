@@ -17,3 +17,5 @@ const auth = app ? getAuth(app) : null;
 const db = app ? getFirestore(app) : null;
 
 export { app, auth, db };
+export type { Auth } from "firebase/auth";
+export type { Firestore } from "firebase/firestore";

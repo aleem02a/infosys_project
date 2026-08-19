@@ -36,6 +36,8 @@ export default function HealthInsights() {
         setMetrics(defaults);
         calculateInsights(defaults);
       }
+    }, (err) => {
+      console.warn("healthMetrics snapshot error (auth/permissions):", err);
     });
 
     // 2. Listen to Medical History for Clinic Visits Chart
@@ -62,6 +64,8 @@ export default function HealthInsights() {
         chartData.push({ month: months[mIndex], visits: counts[mIndex] });
       }
       setMonthlyVisitsData(chartData);
+    }, (err) => {
+      console.warn("medicalHistory snapshot error (auth/permissions):", err);
     });
 
     // 3. Listen to Symptom Checks for Accuracy Trend
@@ -93,6 +97,9 @@ export default function HealthInsights() {
         // Empty state if no symptom checks exist
         setAccuracyData([]);
       }
+      setLoading(false);
+    }, (err) => {
+      console.warn("symptomChecks snapshot error (auth/permissions):", err);
       setLoading(false);
     });
 

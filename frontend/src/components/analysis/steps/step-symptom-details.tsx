@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Thermometer, Clock, AlertTriangle } from "lucide-react";
+import { Thermometer, Clock, AlertTriangle, ArrowRight } from "lucide-react";
 
 export function StepSymptomDetails({ onNext }: { onNext: () => void }) {
   const [duration, setDuration] = useState("");
@@ -29,15 +29,15 @@ export function StepSymptomDetails({ onNext }: { onNext: () => void }) {
             <label className="text-sm font-medium flex items-center gap-2">
               <Clock className="w-4 h-4 text-muted-foreground" /> Duration
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {['Today', '2 Days', '1 Week', 'More than a week'].map(opt => (
                 <button
                   key={opt}
                   onClick={() => setDuration(opt)}
-                  className={`px-4 py-2 rounded-lg text-sm border transition-all ${
+                  className={`px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 ${
                     duration === opt 
-                      ? 'border-primary bg-primary/10 text-primary font-medium' 
-                      : 'border-border/60 hover:bg-muted bg-background'
+                      ? 'border-primary bg-primary/15 text-primary ring-1 ring-primary/40 shadow-sm shadow-primary/20 font-bold scale-[1.02]' 
+                      : 'border-border/60 hover:bg-card hover:border-primary/40 bg-background text-foreground'
                   }`}
                 >
                   {opt}
@@ -50,15 +50,15 @@ export function StepSymptomDetails({ onNext }: { onNext: () => void }) {
             <label className="text-sm font-medium flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-muted-foreground" /> Severity
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {['Mild', 'Moderate', 'Severe'].map(opt => (
                 <button
                   key={opt}
                   onClick={() => setSeverity(opt)}
-                  className={`px-4 py-2 rounded-lg text-sm border transition-all ${
+                  className={`px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 ${
                     severity === opt 
-                      ? 'border-primary bg-primary/10 text-primary font-medium' 
-                      : 'border-border/60 hover:bg-muted bg-background'
+                      ? 'border-primary bg-primary/15 text-primary ring-1 ring-primary/40 shadow-sm shadow-primary/20 font-bold scale-[1.02]' 
+                      : 'border-border/60 hover:bg-card hover:border-primary/40 bg-background text-foreground'
                   }`}
                 >
                   {opt}
@@ -75,7 +75,7 @@ export function StepSymptomDetails({ onNext }: { onNext: () => void }) {
               <input 
                 type="number" 
                 placeholder="e.g. 38.5" 
-                className="w-32 p-2.5 rounded-lg border border-input bg-background text-sm"
+                className="w-32 p-2.5 rounded-xl border border-input bg-background text-sm"
               />
               <span className="text-muted-foreground">°C</span>
             </div>
@@ -83,9 +83,15 @@ export function StepSymptomDetails({ onNext }: { onNext: () => void }) {
         </div>
       </div>
 
-      <div className="pt-6 mt-auto flex justify-end">
-        <Button size="lg" onClick={onNext} disabled={!duration || !severity}>
-          Next Step
+      <div className="pt-6 mt-auto flex justify-end border-t border-border/40">
+        <Button 
+          size="lg" 
+          onClick={onNext} 
+          disabled={!duration || !severity}
+          className="w-full sm:w-auto rounded-xl font-bold bg-gradient-to-r from-blue-600 to-primary hover:from-blue-500 hover:to-primary text-white shadow-md shadow-primary/20 hover:shadow-primary/40 transition-all hover:scale-105 active:scale-95 px-7 gap-2"
+        >
+          <span>Next Step</span>
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/button:translate-x-1" />
         </Button>
       </div>
     </div>

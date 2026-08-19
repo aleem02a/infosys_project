@@ -76,59 +76,64 @@ async function getOrCreateUserDoc(firebaseUser: User): Promise<DbUser | null> {
     return null;
   }
 
-  const userRef = doc(db, "users", firebaseUser.uid);
-  const userSnap = await getDoc(userRef);
+  try {
+    const userRef = doc(db, "users", firebaseUser.uid);
+    const userSnap = await getDoc(userRef);
 
-  if (userSnap.exists()) {
-    // Existing user — return their data
-    const data = userSnap.data();
-    return {
-      id: userSnap.id,
-      uid: data.uid,
-      email: data.email,
-      fullName: data.fullName,
-      photoURL: data.photoURL,
-      role: data.role,
-      subscription: data.subscription,
-      personalInfo: { ...defaultPersonalInfo, ...data.personalInfo },
-      medicalProfile: { ...defaultMedicalProfile, ...data.medicalProfile },
-      createdAt: data.createdAt,
-      updatedAt: data.updatedAt,
-    };
-  } else {
-    // New user — create their document automatically
-    const newUser = {
-      uid: firebaseUser.uid,
-      email: firebaseUser.email || "",
-      fullName: firebaseUser.displayName || "",
-      photoURL: firebaseUser.photoURL || "",
-      role: "patient",
-      subscription: "Free",
-      personalInfo: defaultPersonalInfo,
-      medicalProfile: defaultMedicalProfile,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
+    if (userSnap.exists()) {
+      // Existing user — return their data
+      const data = userSnap.data();
+      return {
+        id: userSnap.id,
+        uid: data.uid,
+        email: data.email,
+        fullName: data.fullName,
+        photoURL: data.photoURL,
+        role: data.role,
+        subscription: data.subscription,
+        personalInfo: { ...defaultPersonalInfo, ...data.personalInfo },
+        medicalProfile: { ...defaultMedicalProfile, ...data.medicalProfile },
+        createdAt: data.createdAt,
+        updatedAt: data.updatedAt,
+      };
+    } else {
+      // New user — create their document automatically
+      const newUser = {
+        uid: firebaseUser.uid,
+        email: firebaseUser.email || "",
+        fullName: firebaseUser.displayName || "",
+        photoURL: firebaseUser.photoURL || "",
+        role: "patient",
+        subscription: "Free",
+        personalInfo: defaultPersonalInfo,
+        medicalProfile: defaultMedicalProfile,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
 
-    await setDoc(userRef, newUser);
-    console.log("✅ New user document created in Firestore for:", firebaseUser.uid);
+      await setDoc(userRef, newUser);
+      console.log("✅ New user document created in Firestore for:", firebaseUser.uid);
 
-    // Re-read so we get the server-generated timestamps
-    const freshSnap = await getDoc(userRef);
-    const data = freshSnap.data()!;
-    return {
-      id: freshSnap.id,
-      uid: data.uid,
-      email: data.email,
-      fullName: data.fullName,
-      photoURL: data.photoURL,
-      role: data.role,
-      subscription: data.subscription,
-      personalInfo: { ...defaultPersonalInfo, ...data.personalInfo },
-      medicalProfile: { ...defaultMedicalProfile, ...data.medicalProfile },
-      createdAt: data.createdAt,
-      updatedAt: data.updatedAt,
-    };
+      // Re-read so we get the server-generated timestamps
+      const freshSnap = await getDoc(userRef);
+      const data = freshSnap.data()!;
+      return {
+        id: freshSnap.id,
+        uid: data.uid,
+        email: data.email,
+        fullName: data.fullName,
+        photoURL: data.photoURL,
+        role: data.role,
+        subscription: data.subscription,
+        personalInfo: { ...defaultPersonalInfo, ...data.personalInfo },
+        medicalProfile: { ...defaultMedicalProfile, ...data.medicalProfile },
+        createdAt: data.createdAt,
+        updatedAt: data.updatedAt,
+      };
+    }
+  } catch (err) {
+    console.warn("Firestore user profile fetch/create error (auth/permissions):", err);
+    return null;
   }
 }
 

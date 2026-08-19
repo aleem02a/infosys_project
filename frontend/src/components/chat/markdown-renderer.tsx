@@ -33,16 +33,33 @@ export function FormattedMarkdown({ content }: Props) {
   lines.forEach((line, lineIdx) => {
     const trimmed = line.trim();
 
-    // Check for Image Markdown ![alt](url)
-    const imgMatch = trimmed.match(/^!\[(.*?)\]\((.*?)\)$/);
-    if (imgMatch) {
-      flushList(`img-${lineIdx}`);
-      const altText = imgMatch[1] || "Medical Diagram";
-      const srcUrl = imgMatch[2];
+    // Check for Image Markdown ![alt](url) anywhere in the line
+    const imgRegex = /!?\[(.*?)\]\((\/api\/generate-medical-image[^\s)]+|https?:\/\/[^\s)]+\.(?:png|jpg|jpeg|gif|webp|svg)[^\s)]*)\)/i;
+    const directApiRegex = /(\/api\/generate-medical-image\?prompt=[^\s)]+)/i;
 
-      formattedElements.push(
-        <MedicalImageCard key={`img-${lineIdx}`} src={srcUrl} alt={altText} />
-      );
+    const imgMatch = trimmed.match(imgRegex);
+    const directMatch = !imgMatch ? trimmed.match(directApiRegex) : null;
+
+    if (imgMatch || directMatch) {
+      flushList(`img-${lineIdx}`);
+      const altText = imgMatch ? (imgMatch[1] || "Medical Diagram") : "Medical Illustration";
+      const srcUrl = imgMatch ? imgMatch[2] : (directMatch ? directMatch[1] : "");
+
+      // If line has accompanying text before/after the image, render the text first
+      const cleanLineText = trimmed.replace(imgRegex, "").replace(directApiRegex, "").trim();
+      if (cleanLineText && cleanLineText.length > 2) {
+        formattedElements.push(
+          <p key={`img-text-${lineIdx}`} className="my-1 text-sm leading-relaxed text-foreground">
+            {renderInlineStyles(cleanLineText)}
+          </p>
+        );
+      }
+
+      if (srcUrl) {
+        formattedElements.push(
+          <MedicalImageCard key={`img-${lineIdx}`} src={srcUrl} alt={altText} />
+        );
+      }
       return;
     }
 

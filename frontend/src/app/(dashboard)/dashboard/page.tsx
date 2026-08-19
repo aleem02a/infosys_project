@@ -129,6 +129,8 @@ export default function DashboardOverview() {
       if (docSnap.exists()) {
         setHealthMetrics(docSnap.data());
       }
+    }, (err) => {
+      console.warn("healthMetrics live metrics snapshot listener error (auth/permissions):", err);
     });
     
     // Login notification once per session

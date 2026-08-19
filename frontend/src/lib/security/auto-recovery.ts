@@ -10,8 +10,8 @@ export interface ModelCascadeConfig {
 }
 
 const DEFAULT_CASCADE: ModelCascadeConfig = {
-  primaryModel: "llama-3.3-70b-versatile",
-  fallbackModels: ["llama3-8b-8192", "mixtral-8x7b-32768", "gemma2-9b-it"],
+  primaryModel: "openai/gpt-oss-20b",
+  fallbackModels: ["openai/gpt-oss-120b", "qwen/qwen3.6-27b", "groq/compound", "groq/compound-mini"],
   maxRetriesPerModel: 2,
 };
 
@@ -57,9 +57,10 @@ export async function executeGroqCascadeCompletion(
   apiKey: string,
   formattedMessages: any[],
   config: Partial<ModelCascadeConfig> = {}
-): Promise<{ responseText: string; modelUsed: string; recovered: boolean }> {
+): Promise<{ responseText: string; modelUsed: string; recovered: boolean; debugError?: string }> {
   const settings = { ...DEFAULT_CASCADE, ...config };
   const modelList = [settings.primaryModel, ...settings.fallbackModels];
+  let lastError = "";
 
   for (let i = 0; i < modelList.length; i++) {
     const currentModel = modelList[i];
@@ -80,7 +81,7 @@ export async function executeGroqCascadeCompletion(
             model: currentModel,
             messages: formattedMessages,
             temperature: 0.3,
-            max_tokens: 768,
+            max_tokens: 1000,
           }),
         },
         settings.maxRetriesPerModel
@@ -88,7 +89,8 @@ export async function executeGroqCascadeCompletion(
 
       if (res.ok) {
         const data = await res.json();
-        const text = data.choices?.[0]?.message?.content;
+        const msg = data.choices?.[0]?.message;
+        const text = msg?.content || msg?.reasoning;
         if (text) {
           return {
             responseText: text,
@@ -98,15 +100,12 @@ export async function executeGroqCascadeCompletion(
         }
       } else {
         const errText = await res.text();
-        console.warn(
-          `[Auto-Recovery] Model ${currentModel} returned ${res.status}: ${errText}`
-        );
+        lastError = `Model ${currentModel} returned ${res.status}: ${errText}`;
+        console.error(`[Auto-Recovery] ${lastError}`);
       }
-    } catch (error) {
-      console.error(
-        `[Auto-Recovery] Exception on model ${currentModel}:`,
-        error
-      );
+    } catch (error: any) {
+      lastError = `Exception on model ${currentModel}: ${error?.message || error}`;
+      console.error(`[Auto-Recovery] ${lastError}`);
     }
   }
 
@@ -116,5 +115,6 @@ export async function executeGroqCascadeCompletion(
       "MedAssist AI Auto-Recovery Warning: Our AI network is currently experiencing heavy load. Please try again shortly or check common symptom guidance below.",
     modelUsed: "local-dataset-fallback",
     recovered: true,
+    debugError: lastError,
   };
 }

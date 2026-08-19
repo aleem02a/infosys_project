@@ -45,7 +45,7 @@ export default function AddRecordModal({ isOpen, onClose, userId, editingRecord 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userId || !formData.title || !formData.date) return;
+    if (!db || !userId || !formData.title || !formData.date) return;
     
     setLoading(true);
     try {

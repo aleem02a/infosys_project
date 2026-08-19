@@ -34,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body
         suppressHydrationWarning
         className={`${inter.variable} font-sans min-h-screen min-h-[100dvh] flex flex-col bg-background text-foreground antialiased selection:bg-primary/20 overflow-x-hidden`}
@@ -42,8 +42,9 @@ export default function RootLayout({
         <ErrorBoundary>
           <ThemeProvider
             attribute="class"
-            defaultTheme="system"
-            enableSystem
+            defaultTheme="dark"
+            enableSystem={false}
+            storageKey="medassist-theme"
             disableTransitionOnChange
           >
             <AuthProvider>

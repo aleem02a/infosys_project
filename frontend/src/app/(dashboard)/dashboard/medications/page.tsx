@@ -28,7 +28,7 @@ export default function Medications() {
       setMedications(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
       setLoading(false);
     }, (err) => {
-      console.error(err);
+      console.warn("medications list snapshot error (auth/permissions):", err);
       setLoading(false);
     });
 
@@ -37,6 +37,8 @@ export default function Medications() {
       if (docSnap.exists()) {
         setSettings(docSnap.data() as any);
       }
+    }, (err) => {
+      console.warn("medication settings snapshot error (auth/permissions):", err);
     });
 
     return () => {

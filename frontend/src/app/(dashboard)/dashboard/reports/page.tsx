@@ -50,6 +50,8 @@ export default function ReportsPage() {
       if (docSnap.exists()) {
         setHealthMetrics(docSnap.data());
       }
+    }, (err) => {
+      console.warn("healthMetrics snapshot error (auth/permissions):", err);
     });
 
     return () => unsubMetrics();

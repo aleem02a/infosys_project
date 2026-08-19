@@ -24,28 +24,29 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      
-      const data = await res.json();
-      
-      if (!res.ok) {
-        if (data.error === "auth/user-not-found") {
-          throw new Error("❌ No account found with this email.");
-        } else if (data.error === "auth/invalid-email") {
-          throw new Error("❌ Invalid email format.");
-        } else {
-          throw new Error(data.error || "Failed to send reset email.");
-        }
+      if (!auth) {
+        throw new Error("Firebase Authentication is not initialized.");
       }
-      
+
+      // Use Firebase Client SDK to send reset email with valid oobCode token
+      // Firebase's secure hosted page handles the actual reset form
+      // After reset, user is redirected back to our login page
+      await sendPasswordResetEmail(auth, email, {
+        url: window.location.origin + "/login",
+      });
       setSuccess(true);
     } catch (err: any) {
       console.error(err);
-      setError(err.message || "Failed to send reset email. Please try again.");
+      if (err.code === "auth/invalid-email") {
+        setError("❌ Invalid email address format.");
+      } else if (err.code === "auth/too-many-requests") {
+        setError("❌ Too many reset requests. Please wait a few minutes and try again.");
+      } else if (err.code === "auth/user-not-found") {
+        // For security, still show success (prevents email enumeration)
+        setSuccess(true);
+      } else {
+        setError(err.message || "Failed to send reset email. Please try again.");
+      }
     } finally {
       setLoading(false);
     }

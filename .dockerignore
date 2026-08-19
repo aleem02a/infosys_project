@@ -1,0 +1,9 @@
+**/node_modules
+.git
+.venv
+venv
+__pycache__
+.cache
+*.tar.gz
+*.zip
+*.log

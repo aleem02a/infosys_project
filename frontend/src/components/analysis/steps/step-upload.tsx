@@ -26,16 +26,16 @@ export function StepUpload({ onAnalyze }: { onAnalyze: () => void }) {
       <div className="flex-1 overflow-y-auto pr-2 -mr-2">
         <div 
           onClick={handleSimulateUpload}
-          className="border-2 border-dashed border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-colors rounded-2xl p-10 flex flex-col items-center justify-center text-center cursor-pointer mb-6"
+          className="group border-2 border-dashed border-primary/30 hover:border-primary/70 hover:bg-primary/5 transition-all duration-200 rounded-2xl p-10 flex flex-col items-center justify-center text-center cursor-pointer mb-6 hover:scale-[1.01] active:scale-[0.99]"
         >
-          <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
+          <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary/20">
             <UploadCloud className="w-8 h-8" />
           </div>
-          <h3 className="text-lg font-semibold mb-1">Click or drag files to upload</h3>
+          <h3 className="text-lg font-semibold mb-1 text-foreground group-hover:text-primary transition-colors">Click or drag files to upload</h3>
           <p className="text-sm text-muted-foreground mb-4">
             Supports PDF, JPG, PNG (Blood Reports, X-Ray, MRI, ECG, Prescriptions)
           </p>
-          <Button variant="secondary" size="sm" className="pointer-events-none">
+          <Button variant="secondary" size="sm" className="pointer-events-none rounded-xl group-hover:bg-secondary/30">
             Select Files
           </Button>
         </div>
@@ -44,9 +44,9 @@ export function StepUpload({ onAnalyze }: { onAnalyze: () => void }) {
           <div className="space-y-3">
             <h4 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Uploaded Files</h4>
             {files.map((file, i) => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-lg border bg-card">
+              <div key={i} className="flex items-center justify-between p-3 rounded-xl border bg-card hover:bg-muted/40 transition-colors animate-in fade-in slide-in-from-top-1">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center">
                     {file.type === 'pdf' ? <FileText className="w-5 h-5" /> : <ImageIcon className="w-5 h-5" />}
                   </div>
                   <div>
@@ -54,7 +54,7 @@ export function StepUpload({ onAnalyze }: { onAnalyze: () => void }) {
                     <p className="text-xs text-muted-foreground">OCR Processing Ready</p>
                   </div>
                 </div>
-                <button onClick={() => removeFile(i)} className="p-2 text-muted-foreground hover:text-red-500 transition-colors">
+                <button onClick={() => removeFile(i)} className="p-2 text-muted-foreground hover:text-red-500 transition-colors hover:scale-110 active:scale-90">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -64,10 +64,14 @@ export function StepUpload({ onAnalyze }: { onAnalyze: () => void }) {
       </div>
 
       <div className="pt-6 mt-auto flex justify-between items-center border-t border-border/50">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground font-medium">
           {files.length === 0 ? "You can skip this step if you have no reports." : `${files.length} file(s) attached.`}
         </p>
-        <Button size="lg" onClick={onAnalyze} className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg">
+        <Button 
+          size="lg" 
+          onClick={onAnalyze} 
+          className="rounded-xl font-bold bg-gradient-to-r from-blue-600 via-primary to-indigo-600 hover:from-blue-500 hover:via-primary hover:to-indigo-500 text-white shadow-lg shadow-primary/25 hover:shadow-primary/45 transition-all duration-200 hover:scale-105 active:scale-95 px-7"
+        >
           Start AI Analysis ✨
         </Button>
       </div>

@@ -5,6 +5,7 @@ import {
   Mail, Stethoscope, Droplet, HeartPulse, CheckCircle2,
   Syringe, Zap
 } from "lucide-react";
+import { ReportActionButtons } from "./report-action-buttons";
 
 export function ResultDashboard() {
   return (
@@ -14,11 +15,7 @@ export function ResultDashboard() {
           <h1 className="text-3xl font-bold tracking-tight">Analysis Complete</h1>
           <p className="text-muted-foreground mt-1">Generated on {new Date().toLocaleDateString()}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm"><Download className="w-4 h-4 mr-2" /> PDF Report</Button>
-          <Button variant="outline" size="sm"><Share2 className="w-4 h-4 mr-2" /> Share</Button>
-          <Button variant="default" size="sm">Save to Dashboard</Button>
-        </div>
+        <ReportActionButtons />
       </div>
 
       {/* Emergency Alert (Conditionally shown if severe symptoms detected) */}

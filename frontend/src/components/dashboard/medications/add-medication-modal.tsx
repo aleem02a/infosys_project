@@ -44,7 +44,7 @@ export default function AddMedicationModal({ isOpen, onClose, userId, editingMed
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userId || !formData.name) return;
+    if (!db || !userId || !formData.name) return;
     
     setLoading(true);
     try {

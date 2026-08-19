@@ -38,11 +38,11 @@ export async function POST(req: Request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    return new Promise((resolve) => {
-      const pdfParser = new PDFParser(null, 1);
+    return new Promise<Response>((resolve) => {
+      const pdfParser = new (PDFParser as any)(null, true);
 
-      pdfParser.on("pdfParser_dataError", (errData) => {
-        console.error("[Security] PDF Parsing Error:", errData.parserError);
+      pdfParser.on("pdfParser_dataError", (errData: any) => {
+        console.error("[Security] PDF Parsing Error:", errData?.parserError || errData);
         const res = NextResponse.json(
           { error: "Failed to parse PDF document safely." },
           { status: 500 }

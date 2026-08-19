@@ -111,7 +111,7 @@ export function Footer() {
             <h3 className="font-semibold text-foreground">Products</h3>
             <ul className="flex flex-col gap-3">
               <li><Link href="/features" className="text-muted-foreground hover:text-primary transition-colors">Features</Link></li>
-              <li><Link href="/symptom-checker" className="text-muted-foreground hover:text-primary transition-colors">Symptom Checker</Link></li>
+              <li><Link href="/dashboard/symptom-checker" className="text-muted-foreground hover:text-primary transition-colors">Symptom Checker</Link></li>
               <li><Link href="/api-docs" className="text-muted-foreground hover:text-primary transition-colors">API</Link></li>
             </ul>
           </div>
