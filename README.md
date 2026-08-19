@@ -1,6 +1,27 @@
 # MedAssist (medassist-monorepo)
 
-MedAssist is a medical-assistant web platform implemented as a monorepo (Next.js frontend + backend services).
+MedAssist is a medical-assistant web platform implemented as a workspace-based monorepo that combines a modern Next.js frontend (React 19, Next 16) with dedicated backend services. It’s designed as a developer-ready starter for building AI-assisted healthcare applications: the repository separates user-facing UI and server-side logic into workspaces, provides workspace scripts to run and build each service, and includes guidance for deploying a cohesive production stack (example deploy target: Render).
+
+This repository contains:
+- frontend/ — Next.js application that serves the user-facing medical assistant UI and client-side features. The frontend uses React 19 and Next 16 and supports environment-driven configuration for public-facing variables.
+- backend/ — server-side services and API logic for integrations, authentication, data handling, and other backend-only functionality. Structure and start scripts are kept separate so backend services can be developed and deployed independently.
+
+Why it exists:
+MedAssist aims to accelerate the development of healthcare-facing web tooling by providing a focused monorepo scaffold that demonstrates a clear separation between frontend and backend concerns while remaining easy to run locally and deploy. It’s a practical base for teams building AI-enabled features, cloud integrations (Firebase, SMTP, external APIs), or production-ready Next.js apps.
+
+Key developer notes:
+- Workspace scripts at the repo root simplify running and building each service (examples: npm run dev:frontend, npm run dev:backend, npm run build:frontend, npm run build:backend).
+- Requirements: Node.js compatible with Next.js 16 and your preferred package manager (npm/yarn/pnpm).
+- Deployment (Render): ensure the service uses a Node version compatible with Next.js 16 and that required environment variables (e.g., Firebase credentials, NEXT_PUBLIC_* variables, SMTP/API keys, and Render’s PORT) are configured.
+
+Who should use it:
+- Developers building healthcare-facing web applications who want a monorepo scaffolding with a Next.js frontend and separate backend services.
+- Teams looking for an easy-to-deploy reference implementation for integrating authentication, email, cloud SDKs, and an extensible medical assistant UI.
+
+Next steps & contribution ideas:
+- Add a LICENSE and expand the README with API docs, environment variable specifications, and contribution guidelines.
+- Clarify backend service frameworks and add example environment variable files (.env.example) for each workspace.
+- Add tests, CI, and more deployment templates (Render, Vercel, Docker) if desired.
 
 Live demo (Deployed on Render): https://medassist-ai-platform.onrender.com/features
 
