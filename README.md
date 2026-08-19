@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MedAssist (medassist-monorepo)
+
+MedAssist is a medical-assistant web platform implemented as a monorepo (Next.js frontend + backend services).
+
+Live demo (Deployed on Render): https://medassist-ai-platform.onrender.com/features
+
+## Overview
+
+This repository uses a workspace setup with two main workspaces:
+- frontend — Next.js (React) application
+- backend — server-side services/logic
+
+The root package.json defines workspace scripts to run and build each workspace.
+
+## Monorepo structure
+
+- frontend/ — Next.js frontend (React 19, Next 16)
+- backend/ — server-side code (APIs, integrations)
 
 ## Getting Started
 
-First, run the development server:
+Requirements
+- Node.js (use a version compatible with Next.js 16)
+- npm / yarn / pnpm
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Run locally (from repo root)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Start frontend dev server:
+  - npm run dev:frontend
+  - (or) npm run dev -w frontend
+  - The frontend dev server listens on port 6700 by default (see frontend/package.json).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Start backend dev server:
+  - npm run dev:backend
+  - (or) npm run dev -w backend
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Build
+- npm run build:frontend
+- npm run build:backend
 
-## Learn More
+## Deployment notes (Render)
 
-To learn more about Next.js, take a look at the following resources:
+This project is deployed on Render. If you want to deploy to Render (or troubleshoot), keep these items in mind:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Build & Start commands (example per service):
+  - Frontend build: cd frontend && npm install && npm run build
+  - Frontend start: cd frontend && npm run start
+  - Backend build/start: adjust per backend framework (see backend package.json)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Render provides a PORT environment variable. Ensure production start commands use the PORT Render assigns (Next's start command uses process.env.PORT automatically).
 
-## Deploy on Vercel
+- Environment variables commonly required (examples):
+  - Firebase credentials (if using Firebase Admin / SDK)
+  - NEXT_PUBLIC_* variables consumed by frontend
+  - SMTP credentials for nodemailer (if used)
+  - Any other API keys or secrets used by backend services
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Node version: ensure the Render service uses a Node version compatible with Next.js 16 and React 19.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes & Recommendations
+
+- The current README was previously the default create-next-app template. This file now includes the live deployment link and quick run/deploy instructions.
+- For production on Render, verify that all required environment variables are set in the Render dashboard and that the correct build/start commands are used for each service.
+
+## Contributing
+
+Contributions are welcome. Please open issues or PRs with a clear description of the change.
+
+## License
+
+TBD
+
+## Contact
+
+Repository: https://github.com/aleem02a/infosys_project
+
+Live demo: https://medassist-ai-platform.onrender.com/features
