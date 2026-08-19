@@ -80,7 +80,7 @@ export default function LoginPage() {
       } else if (err.code === "auth/account-exists-with-different-credential") {
         setError("⚠ This email is already registered with a different provider.");
       } else {
-        setError(`Failed to sign in with ${providerName}. Please try again.`);
+        setError(`Failed to sign in with ${providerName}. [${err.code}] - ${err.message}`);
       }
     } finally {
       setLoading(false);
