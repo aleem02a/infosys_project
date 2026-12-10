@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, LogOut, User as UserIcon, Info, CheckCircle2 } from "lucide-react";
+import { Bell, LogOut, User as UserIcon, Info, CheckCircle2, Menu } from "lucide-react";
 import { SearchBar } from "@/components/dashboard/search-bar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/context/AuthContext";
@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function Topbar() {
+export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
   const { dbUser, signOut, user } = useAuth();
   const { notifications, unreadCount, markAllAsRead, markAsRead } = useNotifications();
   const router = useRouter();
@@ -38,19 +38,30 @@ export function Topbar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-20 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl flex items-center justify-between px-4 lg:px-8">
-      {/* Left side spacer to balance the flex layout */}
-      <div className="flex-1 hidden md:block" />
+    <header className="sticky top-0 z-30 h-16 sm:h-20 w-full border-b border-border/40 bg-background/85 backdrop-blur-xl flex items-center justify-between gap-2 sm:gap-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-4 lg:px-8 pt-safe">
+      {/* Mobile Sidebar Button + Desktop Spacer */}
+      <div className="flex items-center md:flex-1 shrink-0">
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open dashboard menu"
+            className="md:hidden h-11 w-11 flex items-center justify-center rounded-xl hover:bg-muted/80 text-foreground transition-colors active:scale-95"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        )}
+      </div>
 
       {/* Center Search Bar */}
-      <div className="flex-1 flex justify-center">
+      <div className="flex-1 min-w-0 flex justify-center">
         <SearchBar />
       </div>
 
       {/* Right side actions */}
-      <div className="flex items-center justify-end gap-3 flex-1">
+      <div className="flex items-center justify-end gap-1.5 sm:gap-3 md:flex-1 shrink-0">
         <DropdownMenu>
-          <DropdownMenuTrigger className="h-10 w-10 flex items-center justify-center rounded-full relative hover:bg-primary/10 transition-colors group border-none outline-none cursor-pointer">
+          <DropdownMenuTrigger className="h-11 w-11 sm:h-10 sm:w-10 flex items-center justify-center rounded-full relative hover:bg-primary/10 transition-colors group border-none outline-none cursor-pointer">
             <Bell className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
             {unreadCount > 0 && (
               <span className="absolute top-2 right-2 h-4 w-4 rounded-full bg-destructive border-2 border-background text-[10px] leading-none font-bold text-white flex items-center justify-center shadow-sm">
@@ -58,7 +69,7 @@ export function Topbar() {
               </span>
             )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" sideOffset={12} className="w-80 rounded-[2rem] p-3 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] border border-white/10 dark:border-white/5 bg-background/80 backdrop-blur-2xl ring-1 ring-black/5 dark:ring-white/10">
+          <DropdownMenuContent align="end" sideOffset={12} className="w-[calc(100vw-1.5rem)] sm:w-80 rounded-[2rem] p-3 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] border border-white/10 dark:border-white/5 bg-background/95 backdrop-blur-2xl ring-1 ring-black/5 dark:ring-white/10">
             <div className="flex items-center justify-between px-3 py-2">
               <span className="text-xs font-bold tracking-widest text-primary/70 uppercase">Notifications</span>
               {unreadCount > 0 && (
@@ -117,7 +128,7 @@ export function Topbar() {
           <DropdownMenuContent 
             align="end" 
             sideOffset={12}
-            className="w-64 rounded-[2rem] p-3 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] border border-white/10 dark:border-white/5 bg-background/80 backdrop-blur-2xl ring-1 ring-black/5 dark:ring-white/10"
+            className="w-[min(16rem,calc(100vw-1.5rem))] rounded-[2rem] p-3 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] border border-white/10 dark:border-white/5 bg-background/95 backdrop-blur-2xl ring-1 ring-black/5 dark:ring-white/10"
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="px-3 py-2 text-xs font-bold tracking-widest text-primary/70 uppercase">

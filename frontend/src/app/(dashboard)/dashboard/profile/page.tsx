@@ -190,13 +190,13 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-4 md:p-8 w-full animate-in fade-in zoom-in-95 duration-500">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
+    <div className="max-w-6xl mx-auto p-1 sm:p-4 md:p-8 w-full animate-in fade-in zoom-in-95 duration-500">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Your Profile</h1>
-          <p className="text-muted-foreground mt-1">Manage your personal and medical information securely.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Your Profile</h1>
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">Manage your personal and medical information securely.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {saveStatus === "success" && (
             <span className="flex items-center gap-1.5 text-emerald-500 text-sm font-medium animate-in fade-in slide-in-from-right-4 duration-300">
               <CheckCircle className="h-4 w-4" /> Saved to cloud!
@@ -207,7 +207,7 @@ export default function ProfilePage() {
               <AlertCircle className="h-4 w-4" /> Save failed. Try again.
             </span>
           )}
-          <Button onClick={handleSave} disabled={isSaving} className="gap-2 rounded-xl h-11 px-6 shadow-lg shadow-primary/20">
+          <Button onClick={handleSave} disabled={isSaving} className="gap-2 rounded-xl h-11 px-6 shadow-lg shadow-primary/20 w-full sm:w-auto">
             <Save className="h-4 w-4" />
             {isSaving ? "Saving..." : "Save Changes"}
           </Button>
@@ -237,16 +237,16 @@ export default function ProfilePage() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="personal" className="w-full flex flex-col relative z-10">
-          <TabsList className="w-full flex justify-start h-auto flex-wrap sm:flex-nowrap bg-muted/20 backdrop-blur-xl border border-border/40 p-1.5 rounded-2xl mb-8 animate-in slide-in-from-top-4 fade-in duration-500 ease-out delay-150 fill-mode-both">
-            <TabsTrigger value="personal" className="gap-2 h-12 rounded-xl px-6 font-semibold data-active:bg-primary data-active:text-primary-foreground data-active:shadow-lg data-active:shadow-primary/30 transition-all hover:bg-muted/50">
+          <TabsList className="w-full flex justify-start h-auto overflow-x-auto scrollbar-none bg-muted/20 backdrop-blur-xl border border-border/40 p-1.5 rounded-2xl mb-6 sm:mb-8 animate-in slide-in-from-top-4 fade-in duration-500 ease-out delay-150 fill-mode-both gap-1">
+            <TabsTrigger value="personal" className="gap-2 h-11 sm:h-12 rounded-xl px-3.5 sm:px-6 text-xs sm:text-sm font-semibold shrink-0 data-active:bg-primary data-active:text-primary-foreground data-active:shadow-lg data-active:shadow-primary/30 transition-all hover:bg-muted/50">
               <User className="h-4 w-4" />
               <span>Personal Info</span>
             </TabsTrigger>
-            <TabsTrigger value="medical" className="gap-2 h-12 rounded-xl px-6 font-semibold data-active:bg-primary data-active:text-primary-foreground data-active:shadow-lg data-active:shadow-primary/30 transition-all hover:bg-muted/50">
+            <TabsTrigger value="medical" className="gap-2 h-11 sm:h-12 rounded-xl px-3.5 sm:px-6 text-xs sm:text-sm font-semibold shrink-0 data-active:bg-primary data-active:text-primary-foreground data-active:shadow-lg data-active:shadow-primary/30 transition-all hover:bg-muted/50">
               <Activity className="h-4 w-4" />
               <span>Medical Profile</span>
             </TabsTrigger>
-            <TabsTrigger value="settings" className="gap-2 h-12 rounded-xl px-6 font-semibold data-active:bg-primary data-active:text-primary-foreground data-active:shadow-lg data-active:shadow-primary/30 transition-all hover:bg-muted/50">
+            <TabsTrigger value="settings" className="gap-2 h-11 sm:h-12 rounded-xl px-3.5 sm:px-6 text-xs sm:text-sm font-semibold shrink-0 data-active:bg-primary data-active:text-primary-foreground data-active:shadow-lg data-active:shadow-primary/30 transition-all hover:bg-muted/50">
               <Settings className="h-4 w-4" />
               <span>Account Settings</span>
             </TabsTrigger>
@@ -263,7 +263,7 @@ export default function ProfilePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="space-y-2 animate-in slide-in-from-bottom-4 fade-in duration-500 delay-300 fill-mode-both">
                     <Label htmlFor="fullName">Full Name</Label>
-                    <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all hover:translate-x-1" />
+                    <Input id="fullName" autoComplete="name" enterKeyHint="next" value={fullName} onChange={(e) => setFullName(e.target.value)} className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all hover:translate-x-1" />
                   </div>
                   <div className="space-y-2 animate-in slide-in-from-bottom-4 fade-in duration-500 delay-500 fill-mode-both">
                     <Label htmlFor="email">Email Address</Label>
@@ -271,7 +271,7 @@ export default function ProfilePage() {
                   </div>
                   <div className="space-y-2 animate-in slide-in-from-bottom-4 fade-in duration-500 delay-700 fill-mode-both">
                     <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 (555) 000-0000" className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all hover:translate-x-1" />
+                    <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 (555) 000-0000" className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all hover:translate-x-1" />
                   </div>
                   <div className="space-y-2 animate-in slide-in-from-bottom-4 fade-in duration-500 delay-[900ms] fill-mode-both">
                     <Label htmlFor="dob">Date of Birth</Label>
@@ -304,15 +304,15 @@ export default function ProfilePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                   <div className="space-y-2">
                     <Label htmlFor="bloodType" className="flex items-center gap-1.5"><Droplet className="h-3.5 w-3.5 text-red-500" /> Blood Type</Label>
-                    <Input id="bloodType" value={bloodType} onChange={(e) => setBloodType(e.target.value)} placeholder="e.g., O+" className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all" />
+                    <Input id="bloodType" autoCapitalize="characters" enterKeyHint="next" value={bloodType} onChange={(e) => setBloodType(e.target.value)} placeholder="e.g., O+" className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="height">Height (cm)</Label>
-                    <Input id="height" type="number" value={height} onChange={(e) => setHeight(e.target.value)} placeholder="175" className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all" />
+                    <Input id="height" type="number" inputMode="decimal" enterKeyHint="next" value={height} onChange={(e) => setHeight(e.target.value)} placeholder="175" className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="weight">Weight (kg)</Label>
-                    <Input id="weight" type="number" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="70" className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all" />
+                    <Input id="weight" type="number" inputMode="decimal" enterKeyHint="done" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="70" className="rounded-xl h-12 bg-background/40 border border-border/40 hover:border-primary/30 focus-visible:bg-background hover:bg-background/60 shadow-inner transition-all" />
                   </div>
                 </div>
 
@@ -341,21 +341,21 @@ export default function ProfilePage() {
                 <CardTitle className="text-2xl">Account & Security</CardTitle>
                 <CardDescription>Manage your app preferences and security settings.</CardDescription>
               </CardHeader>
-              <CardContent className="px-6 md:px-8 pb-8 space-y-6">
-                <div className="p-6 rounded-2xl bg-muted/50 border border-border flex items-center justify-between">
+              <CardContent className="px-4 sm:px-6 md:px-8 pb-6 sm:pb-8 space-y-5 sm:space-y-6">
+                <div className="p-4 sm:p-6 rounded-2xl bg-muted/50 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <h4 className="font-semibold text-lg">Change Password</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Update your password to keep your account secure.</p>
+                    <h4 className="font-semibold text-base sm:text-lg">Change Password</h4>
+                    <p className="text-xs sm:text-sm text-muted-foreground mt-1">Update your password to keep your account secure.</p>
                   </div>
-                  <Button variant="outline" className="rounded-xl" onClick={() => { setShowPasswordModal(true); setPasswordMsg(null); }}>Update Password</Button>
+                  <Button variant="outline" className="rounded-xl h-11 w-full sm:w-auto shrink-0" onClick={() => { setShowPasswordModal(true); setPasswordMsg(null); }}>Update Password</Button>
                 </div>
                 
-                <div className="p-6 rounded-2xl border border-destructive/20 bg-destructive/5 flex items-center justify-between">
+                <div className="p-4 sm:p-6 rounded-2xl border border-destructive/20 bg-destructive/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <h4 className="font-semibold text-lg text-destructive">Danger Zone</h4>
-                    <p className="text-sm text-destructive/80 mt-1">Permanently delete your account and all health data.</p>
+                    <h4 className="font-semibold text-base sm:text-lg text-destructive">Danger Zone</h4>
+                    <p className="text-xs sm:text-sm text-destructive/80 mt-1">Permanently delete your account and all health data.</p>
                   </div>
-                  <Button variant="destructive" className="rounded-xl" onClick={() => { setShowDeleteModal(true); setDeleteMsg(null); setDeleteConfirmText(""); setCurrentPasswordForDelete(""); }}>Delete Account</Button>
+                  <Button variant="destructive" className="rounded-xl h-11 w-full sm:w-auto shrink-0" onClick={() => { setShowDeleteModal(true); setDeleteMsg(null); setDeleteConfirmText(""); setCurrentPasswordForDelete(""); }}>Delete Account</Button>
                 </div>
               </CardContent>
             </Card>
@@ -366,7 +366,7 @@ export default function ProfilePage() {
       {/* ─── Password Modal ─── */}
       {showPasswordModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShowPasswordModal(false)}>
-          <div className="bg-card border border-border rounded-3xl p-8 w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
+          <div className="bg-card border border-border rounded-3xl p-5 sm:p-8 w-full max-w-md max-h-[90dvh] overflow-y-auto scroll-ios shadow-2xl" onClick={e => e.stopPropagation()}>
             <h3 className="text-xl font-bold mb-6 flex items-center gap-2"><Key className="w-5 h-5 text-primary" /> Change Password</h3>
             
             {passwordMsg && (
@@ -427,7 +427,7 @@ export default function ProfilePage() {
       {/* ─── Delete Account Modal ─── */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShowDeleteModal(false)}>
-          <div className="bg-card border border-destructive/30 rounded-3xl p-8 w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
+          <div className="bg-card border border-destructive/30 rounded-3xl p-5 sm:p-8 w-full max-w-md max-h-[90dvh] overflow-y-auto scroll-ios shadow-2xl" onClick={e => e.stopPropagation()}>
             <h3 className="text-xl font-bold mb-2 text-destructive flex items-center gap-2"><Trash2 className="w-5 h-5" /> Delete Account</h3>
             <p className="text-sm text-muted-foreground mb-6">This action is <strong>permanent and irreversible</strong>. All your health data, prediction history, and medical records will be permanently deleted.</p>
             

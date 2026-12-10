@@ -41,7 +41,7 @@ const fadeUp = {
 
 export default function BlogPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden dark:bg-background dark:text-foreground pb-20">
+    <div className="relative min-h-[100dvh] overflow-hidden dark:bg-background dark:text-foreground pb-20">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute top-0 right-1/3 h-[400px] w-[500px] rounded-full bg-cyan-600/10 blur-[120px]" />
       </div>
@@ -110,6 +110,6 @@ export default function BlogPage() {
           ))}
         </motion.div>
       </section>
-    </main>
+    </div>
   );
 }

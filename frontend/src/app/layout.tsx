@@ -14,6 +14,16 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "MedAssist AI | Healthcare Platform",
   description: "AI-Powered Medical Assistant for Smarter Healthcare",
+  appleWebApp: {
+    capable: true,
+    title: "MedAssist AI",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: {
+    telephone: false,
+    date: false,
+    address: false,
+  },
 };
 
 export const viewport: Viewport = {
@@ -23,8 +33,8 @@ export const viewport: Viewport = {
   userScalable: true,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#090d16" },
+    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1220" },
   ],
 };
 
@@ -34,10 +44,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className={`${inter.variable} font-sans min-h-screen min-h-[100dvh] flex flex-col bg-background text-foreground antialiased selection:bg-primary/20 overflow-x-hidden`}
+        className={`${inter.variable} font-sans min-h-screen min-h-[100dvh] flex flex-col bg-background text-foreground antialiased selection:bg-primary/20 overflow-x-clip`}
       >
         <ErrorBoundary>
           <ThemeProvider

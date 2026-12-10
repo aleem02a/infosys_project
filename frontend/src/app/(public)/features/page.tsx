@@ -281,7 +281,7 @@ export default function FeaturesPage() {
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: true, amount: 0.05 }}
             variants={scaleIn}
             className="text-center max-w-3xl mx-auto mb-14 lg:mb-20"
           >
@@ -303,8 +303,8 @@ export default function FeaturesPage() {
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 auto-rows-[250px]"
+            viewport={{ once: true, amount: 0.05 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7 auto-rows-auto md:auto-rows-[250px]"
           >
             {features.map((feature, i) => {
               // Create a bento box layout by making some cards span 2 columns or rows
@@ -373,7 +373,7 @@ export default function FeaturesPage() {
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: true, amount: 0.05 }}
             variants={scaleIn}
             className="text-center max-w-3xl mx-auto mb-14 lg:mb-20"
           >
@@ -395,7 +395,7 @@ export default function FeaturesPage() {
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: true, amount: 0.05 }}
             className="grid md:grid-cols-3 gap-8"
           >
             {highlights.map((item, i) => (
@@ -457,7 +457,7 @@ export default function FeaturesPage() {
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: true, amount: 0.05 }}
             variants={scaleIn}
             className="relative rounded-[3rem] overflow-hidden shadow-[0_20px_50px_-12px_rgba(37,99,235,0.4)]"
           >
@@ -478,17 +478,17 @@ export default function FeaturesPage() {
             <div className="absolute -top-32 -right-32 w-80 h-80 rounded-full bg-white/20 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-white/20 blur-3xl pointer-events-none" />
 
-            <div className="relative z-10 px-8 py-16 lg:px-20 lg:py-24 text-center">
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-6 text-balance">
+            <div className="relative z-10 px-5 py-10 sm:px-8 sm:py-16 lg:px-20 lg:py-24 text-center">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4 sm:mb-6 text-balance">
                 Ready to Transform Your Healthcare?
               </h2>
-              <p className="text-lg md:text-xl text-blue-100 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
+              <p className="text-base sm:text-lg md:text-xl text-blue-100 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed font-medium">
                 Join our growing network of patients and clinicians who use 
                 MedAssist AI to make smarter, faster, and more confident health
                 decisions.
               </p>
-              <div className="flex flex-col sm:flex-row gap-5 justify-center items-center">
-                <Link href="/register">
+              <div className="flex flex-col sm:flex-row gap-3.5 sm:gap-5 justify-center items-stretch sm:items-center">
+                <Link href="/register" className="w-full sm:w-auto">
                   <Button
                     size="lg"
                     className="rounded-full h-14 px-10 text-base bg-white text-[#2563EB] hover:bg-blue-50 shadow-xl shadow-black/10 font-bold transition-all group w-full sm:w-auto"
@@ -497,7 +497,7 @@ export default function FeaturesPage() {
                     <Zap className="h-5 w-5 ml-2 group-hover:scale-110 transition-transform" />
                   </Button>
                 </Link>
-                <Link href="/contact">
+                <Link href="/contact" className="w-full sm:w-auto">
                   <Button
                     size="lg"
                     variant="outline"

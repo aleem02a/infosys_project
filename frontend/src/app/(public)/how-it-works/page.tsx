@@ -86,7 +86,7 @@ function AnimatedSection({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const inView = useInView(ref, { once: true, amount: 0.05 });
   return (
     <motion.div
       ref={ref}
@@ -386,7 +386,7 @@ function Timeline() {
 
 function TechnologySection() {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const inView = useInView(ref, { once: true, amount: 0.05 });
   
   const [liveUserCount, setLiveUserCount] = useState<number | null>(null);
 
@@ -510,7 +510,7 @@ function CtaSection() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(37,99,235,0.08),transparent_70%)]" />
 
       <AnimatedSection className="relative mx-auto max-w-3xl px-6 text-center">
-        <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-blue-600/10 via-violet-600/5 to-transparent p-12 backdrop-blur-2xl sm:p-16">
+        <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-blue-600/10 via-violet-600/5 to-transparent p-6 sm:p-12 backdrop-blur-2xl md:p-16">
           <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             Ready to experience the{" "}
             <span className="bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent">

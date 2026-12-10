@@ -10,7 +10,7 @@ const fadeUp = {
 
 export default function TermsPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden pb-20 dark:bg-background dark:text-foreground">
+    <div className="relative min-h-[100dvh] overflow-hidden pb-20 dark:bg-background dark:text-foreground">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute right-0 top-1/4 h-[600px] w-[600px] rounded-full bg-violet-600/10 blur-[150px]" />
       </div>
@@ -51,6 +51,6 @@ export default function TermsPage() {
           <p className="leading-relaxed text-neutral-400">Premium features require an active subscription. You agree to provide accurate billing information and authorize us to charge your payment method on a recurring basis.</p>
         </motion.div>
       </div>
-    </main>
+    </div>
   );
 }

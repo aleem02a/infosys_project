@@ -186,14 +186,14 @@ export default function ReportsPage() {
         </div>
 
         {/* Report Header */}
-        <div className="bg-primary/5 border-b border-border/50 p-6 md:p-10 flex flex-col md:flex-row justify-between gap-8">
-          <div className="flex gap-6 items-start">
-            <div className="h-16 w-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-md shrink-0">
-              <Activity className="h-8 w-8" />
+        <div className="bg-primary/5 border-b border-border/50 p-4 sm:p-6 md:p-10 flex flex-col md:flex-row justify-between gap-6 md:gap-8">
+          <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start min-w-0">
+            <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-md shrink-0">
+              <Activity className="h-7 w-7 sm:h-8 sm:w-8" />
             </div>
-            <div>
-              <h2 className="text-2xl font-bold text-foreground capitalize">{dbUser?.fullName || user?.displayName || "Patient"}</h2>
-              <div className="flex flex-wrap gap-x-6 gap-y-2 mt-2 text-sm text-muted-foreground">
+            <div className="min-w-0">
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground capitalize truncate">{dbUser?.fullName || user?.displayName || "Patient"}</h2>
+              <div className="flex flex-wrap gap-x-4 sm:gap-x-6 gap-y-2 mt-2 text-xs sm:text-sm text-muted-foreground">
                 <p><strong>DOB:</strong> {dbUser?.dob || "Not specified"}</p>
                 <p><strong>Gender:</strong> <span className="capitalize">{dbUser?.gender || "Not specified"}</span></p>
                 <p><strong>Blood Type:</strong> <span className="uppercase">{dbUser?.bloodType || "O+"}</span></p>
@@ -203,7 +203,7 @@ export default function ReportsPage() {
             </div>
           </div>
           
-          <div className="bg-background rounded-2xl p-4 border border-border/50 min-w-[200px] flex flex-col justify-center">
+          <div className="bg-background rounded-2xl p-4 border border-border/50 w-full md:w-auto md:min-w-[200px] flex flex-col justify-center">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Primary Finding</p>
             <p className="text-lg font-bold text-primary">{topPrediction?.disease || "Unknown"}</p>
             <p className="text-sm font-medium text-success">{confidence}% AI Confidence</p>

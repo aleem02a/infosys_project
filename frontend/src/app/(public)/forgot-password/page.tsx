@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-80px)] flex justify-center items-center relative overflow-hidden bg-background py-12 px-4">
+    <div className="min-h-[calc(100dvh-4.5rem)] flex justify-center items-center relative overflow-hidden bg-background py-6 sm:py-12 px-4">
       {/* Static Ambient Background */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div 
@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
         transition={{ type: "spring", stiffness: 90, damping: 20, mass: 0.8 }}
         className="w-full max-w-5xl z-10"
       >
-        <div className="bg-card dark:bg-slate-900/80 backdrop-blur-xl border border-border/50 rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col md:flex-row-reverse">
+        <div className="bg-card dark:bg-slate-900/80 backdrop-blur-xl border border-border/50 rounded-3xl sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col md:flex-row-reverse">
           
           {/* Right Side - Branding */}
           <div className="hidden md:flex md:w-5/12 bg-primary/5 p-12 flex-col justify-between relative overflow-hidden border-l border-border/50">
@@ -105,7 +105,7 @@ export default function ForgotPasswordPage() {
           </div>
 
           {/* Left Side - Form */}
-          <div className="w-full md:w-7/12 p-8 md:p-12 lg:p-16 flex flex-col justify-center">
+          <div className="w-full md:w-7/12 p-5 sm:p-8 md:p-12 lg:p-16 flex flex-col justify-center">
             
             <Link href="/login" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-fit mb-8 group font-medium">
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -142,6 +142,9 @@ export default function ForgotPasswordPage() {
                   <Input 
                     id="email" 
                     type="email" 
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="john@example.com" 

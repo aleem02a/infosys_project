@@ -180,8 +180,8 @@ export default function HealthInsights() {
         <div className="lg:col-span-8 space-y-6">
           
           <h2 className="text-lg font-bold flex items-center gap-2"><Activity className="h-5 w-5 text-primary"/> Quick Analytics</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="glass-card rounded-2xl p-5 border-border/50">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            <div className="glass-card rounded-2xl p-4 sm:p-5 border-border/50">
               <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-3">
                 <Activity className="h-4 w-4" />
               </div>
@@ -192,34 +192,34 @@ export default function HealthInsights() {
               </p>
             </div>
             
-            <div className="glass-card rounded-2xl p-5 border-border/50">
+            <div className="glass-card rounded-2xl p-4 sm:p-5 border-border/50">
               <div className="h-8 w-8 rounded-full bg-secondary/20 flex items-center justify-center text-secondary-foreground mb-3">
                 <Moon className="h-4 w-4" />
               </div>
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Avg Sleep</p>
-              <p className="text-2xl font-bold mt-1">{metrics?.avgSleep ? `${metrics.avgSleep}h` : "--"}</p>
+              <p className="text-xl sm:text-2xl font-bold mt-1">{metrics?.avgSleep ? `${metrics.avgSleep}h` : "--"}</p>
               <p className={`text-xs font-medium mt-1 ${metrics?.avgSleep >= 7 ? 'text-success' : 'text-warning'}`}>
                 {metrics?.avgSleep === 0 ? "No data" : (metrics?.avgSleep >= 7 ? "Optimal" : "Below target")}
               </p>
             </div>
 
-            <div className="glass-card rounded-2xl p-5 border-border/50">
+            <div className="glass-card rounded-2xl p-4 sm:p-5 border-border/50">
               <div className="h-8 w-8 rounded-full bg-success/20 flex items-center justify-center text-success mb-3">
                 <Footprints className="h-4 w-4" />
               </div>
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Daily Steps</p>
-              <p className="text-2xl font-bold mt-1">{metrics?.dailySteps ? metrics.dailySteps.toLocaleString() : "--"}</p>
+              <p className="text-xl sm:text-2xl font-bold mt-1">{metrics?.dailySteps ? metrics.dailySteps.toLocaleString() : "--"}</p>
               <p className={`text-xs font-medium mt-1 ${metrics?.dailySteps >= 8000 ? 'text-success' : 'text-muted-foreground'}`}>
                 {metrics?.dailySteps === 0 ? "No data" : (metrics?.dailySteps >= 8000 ? "Good activity" : "Below target")}
               </p>
             </div>
 
-            <div className="glass-card rounded-2xl p-5 border-border/50">
+            <div className="glass-card rounded-2xl p-4 sm:p-5 border-border/50">
               <div className="h-8 w-8 rounded-full bg-destructive/10 flex items-center justify-center text-destructive mb-3">
                 <Flame className="h-4 w-4" />
               </div>
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Calories</p>
-              <p className="text-2xl font-bold mt-1">{metrics?.calories ? metrics.calories.toLocaleString() : "--"}</p>
+              <p className="text-xl sm:text-2xl font-bold mt-1">{metrics?.calories ? metrics.calories.toLocaleString() : "--"}</p>
               <p className="text-xs text-muted-foreground font-medium mt-1">Avg per day</p>
             </div>
           </div>

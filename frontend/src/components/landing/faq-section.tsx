@@ -33,29 +33,29 @@ const faqs = [
 
 export function FaqSection() {
   return (
-    <section className="py-16 bg-background">
+    <section className="py-12 sm:py-16 bg-background">
       <div className="container mx-auto px-4 md:px-8 max-w-4xl">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 tracking-tight">Frequently Asked Questions</h2>
-          <p className="text-lg text-muted-foreground">
+        <div className="text-center mb-8 sm:mb-10">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 tracking-tight">Frequently Asked Questions</h2>
+          <p className="text-base sm:text-lg text-muted-foreground">
             Everything you need to know about MedAssist AI and how it works.
           </p>
         </div>
 
-        <Accordion className="w-full space-y-4">
+        <Accordion className="w-full space-y-3 sm:space-y-4">
           {faqs.map((faq, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.5, delay: index * 0.08 }}
             >
-              <AccordionItem value={`item-${index}`} className="bg-card border border-border/50 rounded-2xl px-6 py-2 shadow-sm data-[state=open]:shadow-md transition-all">
-                <AccordionTrigger className="text-left text-lg font-semibold hover:no-underline hover:text-primary transition-colors">
+              <AccordionItem value={`item-${index}`} className="bg-card border border-border/50 rounded-2xl px-4 sm:px-6 py-1.5 sm:py-2 shadow-sm data-[state=open]:shadow-md transition-all">
+                <AccordionTrigger className="text-left text-base sm:text-lg font-semibold py-3.5 sm:py-4 hover:no-underline hover:text-primary transition-colors">
                   {faq.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-base leading-relaxed pb-6">
+                <AccordionContent className="text-muted-foreground text-sm sm:text-base leading-relaxed pb-5 sm:pb-6">
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>

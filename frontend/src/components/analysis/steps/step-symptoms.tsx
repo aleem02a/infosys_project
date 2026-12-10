@@ -24,22 +24,22 @@ export function StepSymptoms({ onNext }: { onNext: () => void }) {
   const filtered = COMMON_SYMPTOMS.filter(s => s.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="p-6 md:p-8 h-full flex flex-col">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold mb-2">Select Symptoms</h2>
-        <p className="text-muted-foreground">
+    <div className="p-4 sm:p-6 md:p-8 h-full flex flex-col">
+      <div className="mb-5 sm:mb-6">
+        <h2 className="text-xl sm:text-2xl font-bold mb-2">Select Symptoms</h2>
+        <p className="text-sm sm:text-base text-muted-foreground">
           What brings you here today? Select all symptoms you are currently experiencing.
         </p>
       </div>
 
-      <div className="relative mb-6">
+      <div className="relative mb-5 sm:mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <input 
           type="text" 
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search symptoms (e.g. Fever, Headache)..." 
-          className="w-full p-3 pl-9 rounded-xl border border-input bg-muted/30 focus:bg-background transition-colors text-sm"
+          className="w-full p-3 pl-9 rounded-xl border border-input bg-muted/30 focus:bg-background transition-colors text-base md:text-sm"
         />
       </div>
 
@@ -73,15 +73,15 @@ export function StepSymptoms({ onNext }: { onNext: () => void }) {
         </div>
       </div>
 
-      <div className="pt-6 mt-auto flex items-center justify-between border-t border-border/50">
-        <p className="text-sm text-muted-foreground font-medium">
+      <div className="pt-5 sm:pt-6 mt-auto flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between border-t border-border/50">
+        <p className="text-sm text-muted-foreground font-medium text-center sm:text-left">
           <span className="text-primary font-bold">{selected.length}</span> symptom{selected.length !== 1 ? 's' : ''} selected
         </p>
         <Button 
           size="lg" 
           onClick={onNext} 
           disabled={selected.length === 0}
-          className="rounded-xl font-bold bg-gradient-to-r from-blue-600 to-primary hover:from-blue-500 hover:to-primary text-white shadow-md shadow-primary/20 hover:shadow-primary/40 transition-all hover:scale-105 active:scale-95 px-6 gap-2"
+          className="w-full sm:w-auto rounded-xl font-bold bg-gradient-to-r from-blue-600 to-primary hover:from-blue-500 hover:to-primary text-white shadow-md shadow-primary/20 hover:shadow-primary/40 transition-all hover:scale-105 active:scale-95 px-6 gap-2"
         >
           <span>Next Step</span>
           <Check className="h-4 w-4 transition-transform duration-200 group-hover/button:scale-110" />

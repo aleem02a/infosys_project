@@ -10,10 +10,10 @@ import { ReportActionButtons } from "./report-action-buttons";
 export function ResultDashboard() {
   return (
     <div className="w-full max-w-5xl mx-auto min-h-screen pb-12">
-      <div className="flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 sm:mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Analysis Complete</h1>
-          <p className="text-muted-foreground mt-1">Generated on {new Date().toLocaleDateString()}</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Analysis Complete</h1>
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">Generated on {new Date().toLocaleDateString()}</p>
         </div>
         <ReportActionButtons />
       </div>

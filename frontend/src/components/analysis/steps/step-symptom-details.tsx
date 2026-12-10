@@ -7,10 +7,10 @@ export function StepSymptomDetails({ onNext }: { onNext: () => void }) {
   const [severity, setSeverity] = useState("");
 
   return (
-    <div className="p-6 md:p-8 h-full flex flex-col">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold mb-2">Symptom Details</h2>
-        <p className="text-muted-foreground">
+    <div className="p-4 sm:p-6 md:p-8 h-full flex flex-col">
+      <div className="mb-5 sm:mb-6">
+        <h2 className="text-xl sm:text-2xl font-bold mb-2">Symptom Details</h2>
+        <p className="text-sm sm:text-base text-muted-foreground">
           Let's get a bit more detail about your primary symptoms to improve accuracy.
         </p>
       </div>
@@ -75,7 +75,7 @@ export function StepSymptomDetails({ onNext }: { onNext: () => void }) {
               <input 
                 type="number" 
                 placeholder="e.g. 38.5" 
-                className="w-32 p-2.5 rounded-xl border border-input bg-background text-sm"
+                className="w-32 p-2.5 rounded-xl border border-input bg-background text-base md:text-sm"
               />
               <span className="text-muted-foreground">°C</span>
             </div>

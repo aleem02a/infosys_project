@@ -209,21 +209,23 @@ export function SearchBar() {
   let flatIndex = 0;
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-md hidden md:flex">
+    <div ref={containerRef} className="relative w-full max-w-md flex min-w-0">
       {/* ─── Search Input ─── */}
       <div className={cn(
-        "relative w-full rounded-2xl transition-all duration-500",
+        "relative w-full rounded-2xl transition-all duration-500 min-w-0",
         isOpen && query.trim()
           ? "shadow-[0_0_30px_-5px_hsl(var(--primary)/0.25)]"
           : ""
       )}>
         <Search className={cn(
-          "absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none z-10 transition-colors duration-300",
+          "absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none z-10 transition-colors duration-300",
           isOpen ? "text-primary" : "text-muted-foreground"
         )} />
         <input
           ref={inputRef}
           type="text"
+          enterKeyHint="search"
+          autoCapitalize="none"
           name="dashboard-search"
           autoComplete="off"
           spellCheck="false"
@@ -231,9 +233,9 @@ export function SearchBar() {
           onChange={(e) => { setQuery(e.target.value); setIsOpen(true); }}
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Search symptoms, reports, or history..."
+          placeholder="Search dashboard..."
           className={cn(
-            "w-full h-11 pl-11 pr-20 rounded-2xl text-sm font-medium",
+            "w-full h-10 sm:h-11 pl-9 sm:pl-11 pr-3 sm:pr-6 rounded-2xl text-base md:text-sm font-medium",
             "bg-muted/40 border border-border/30",
             "focus:outline-none focus:border-primary/60 focus:bg-background/90 focus:shadow-lg focus:shadow-primary/10",
             "transition-all duration-400 placeholder:text-muted-foreground/60"
@@ -243,7 +245,7 @@ export function SearchBar() {
 
       {/* ─── Results Dropdown ─── */}
       {isOpen && query.trim().length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-3 z-50 animate-in fade-in slide-in-from-top-3 duration-300 ease-out">
+        <div className="fixed sm:absolute top-[4.5rem] sm:top-full left-3 right-3 sm:left-0 sm:right-0 sm:mt-3 z-50 animate-in fade-in slide-in-from-top-3 duration-300 ease-out">
           {/* Outer glow */}
           <div className="absolute -inset-1 rounded-[1.75rem] bg-gradient-to-b from-primary/20 via-transparent to-transparent blur-xl pointer-events-none opacity-50" />
 

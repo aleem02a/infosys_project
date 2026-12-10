@@ -12,7 +12,7 @@ export function StepDisclaimer({ onAccept }: { onAccept: () => void }) {
       initial={{ opacity: 0, y: 15, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="flex flex-col items-center justify-center p-6 sm:p-10 md:p-12 text-center h-full max-w-2xl mx-auto"
+      className="flex flex-col items-center justify-center p-4 sm:p-10 md:p-12 text-center h-full max-w-2xl mx-auto"
     >
       {/* Animated Glowing Shield Icon */}
       <motion.div
@@ -31,7 +31,7 @@ export function StepDisclaimer({ onAccept }: { onAccept: () => void }) {
         Medical Disclaimer
       </h2>
       
-      <div className="bg-card/70 backdrop-blur-md p-6 rounded-2xl border border-border/60 text-left text-sm text-muted-foreground shadow-sm mb-8 space-y-3.5 leading-relaxed">
+      <div className="bg-card/70 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-border/60 text-left text-sm text-muted-foreground shadow-sm mb-6 sm:mb-8 space-y-3.5 leading-relaxed">
         <p className="text-foreground font-semibold flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-primary animate-ping inline-block" />
           MedAssist AI is an artificial intelligence tool, not a doctor.

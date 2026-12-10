@@ -318,7 +318,7 @@ export default function DashboardOverview() {
             </ResponsiveContainer>
           </div>
           {/* Bottom vital pills */}
-          <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-border/30">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4 pt-4 border-t border-border/30">
             {[
               { icon: <HeartPulse className="h-3.5 w-3.5 text-red-400" />, val: healthMetrics?.heartRate || "--", unit: "bpm", label: "Heart Rate", bg: "bg-red-500/6" },
               { icon: <Weight className="h-3.5 w-3.5 text-blue-400" />, val: healthMetrics?.weight || dbUser?.medicalProfile?.weight || "—", unit: "kg", label: "Current Weight", bg: "bg-blue-500/6" },
@@ -557,8 +557,8 @@ export default function DashboardOverview() {
             <p className="text-[10px] font-bold text-red-500">Emergency?</p>
             <p className="text-[9px] text-muted-foreground truncate">Call your local emergency number immediately.</p>
           </div>
-          <a href="tel:112" className="shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-500/8 text-red-500 text-[10px] font-bold border border-red-500/15 hover:bg-red-500/15 transition-colors">
-            <Phone className="h-3 w-3" /> Call
+          <a href="tel:112" className="shrink-0 flex items-center gap-1 px-3 min-h-[36px] py-1.5 rounded-lg bg-red-500/8 text-red-500 text-xs font-bold border border-red-500/15 hover:bg-red-500/15 transition-colors">
+            <Phone className="h-3.5 w-3.5" /> Call
           </a>
         </div>
         
@@ -577,12 +577,12 @@ export default function DashboardOverview() {
 // ─── Reusable Stat Card ───
 function StatCard({ icon, iconBg, label, value, sub, subColor, trend, trendColor, miniBar, miniBarColor, className = "" }: any) {
   return (
-    <div className={`glass-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden ${className}`}>
-      <div className="flex justify-between items-start mb-4">
-        <div className={`h-8 w-8 rounded-xl flex items-center justify-center ${iconBg}`}>
+    <div className={`glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden ${className}`}>
+      <div className="flex justify-between items-start gap-1.5 mb-3 sm:mb-4">
+        <div className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
           {icon}
         </div>
-        <div className={`text-[9px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 ${trendColor} bg-muted/40`}>
+        <div className={`text-[9px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 truncate max-w-[110px] ${trendColor} bg-muted/40`}>
           {trend}
         </div>
       </div>

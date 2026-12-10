@@ -10,7 +10,7 @@ const fadeUp = {
 
 export default function PrivacyPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden pb-20 dark:bg-background dark:text-foreground">
+    <div className="relative min-h-[100dvh] overflow-hidden pb-20 dark:bg-background dark:text-foreground">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute left-0 top-1/4 h-[600px] w-[600px] rounded-full bg-blue-600/10 blur-[150px]" />
       </div>
@@ -51,6 +51,6 @@ export default function PrivacyPage() {
           <p className="leading-relaxed text-neutral-400">All data is encrypted at rest using AES-256 and in transit using TLS 1.3. Access to your raw health records is strictly controlled and logged.</p>
         </motion.div>
       </div>
-    </main>
+    </div>
   );
 }

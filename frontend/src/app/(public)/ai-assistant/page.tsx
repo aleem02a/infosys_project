@@ -790,7 +790,7 @@ export default function ChatPage() {
   };
 
   return (
-    <section className="relative min-h-[calc(100vh-4.5rem)] bg-background overflow-hidden flex">
+    <section className="relative h-[calc(100dvh-4.35rem-env(safe-area-inset-top))] sm:h-[calc(100dvh-4.6rem-env(safe-area-inset-top))] max-h-[calc(100dvh-4.35rem-env(safe-area-inset-top))] sm:max-h-[calc(100dvh-4.6rem-env(safe-area-inset-top))] bg-background overflow-hidden flex">
       {/* ── Sidebar ── */}
       <ChatSidebar
         isOpen={sidebarOpen}
@@ -807,43 +807,43 @@ export default function ChatPage() {
       />
 
       {/* ── Main Chat Panel ── */}
-      <div className={`flex-1 flex flex-col transition-all duration-300 ${sidebarOpen ? 'lg:ml-[300px]' : ''}`}>
-      <div className="container mx-auto max-w-5xl px-4 sm:px-6 py-6 flex flex-col flex-1 h-[calc(100vh-4.5rem)]">
+      <div className={`flex-1 min-w-0 h-full flex flex-col overflow-hidden transition-all duration-300 ${sidebarOpen ? 'lg:ml-[300px]' : ''}`}>
+      <div className="container mx-auto max-w-5xl w-full pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] sm:px-6 py-2.5 sm:py-5 [@media(max-height:480px)]:py-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex flex-col flex-1 min-h-0 h-full overflow-hidden">
         
         {/* TOP EMBEDDED LLM CONTROL BAR */}
         <motion.div
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="mb-4 shrink-0 rounded-2xl border border-border/20 bg-card/40 backdrop-blur-xl p-3 sm:p-4 shadow-sm"
+          className="mb-2.5 sm:mb-4 [@media(max-height:480px)]:mb-1.5 shrink-0 rounded-2xl border border-border/20 bg-card/40 backdrop-blur-xl p-2.5 sm:p-4 [@media(max-height:480px)]:p-2 shadow-sm"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
             {/* Title & Status */}
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <div className="relative h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-blue-700 flex items-center justify-center shadow-lg">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="relative shrink-0">
+                <div className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-gradient-to-br from-primary to-blue-700 flex items-center justify-center shadow-lg">
                   <Brain className="h-5 w-5 text-white" />
                 </div>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base font-bold text-foreground">AI Assistant</h1>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-sm sm:text-base font-bold text-foreground">AI Assistant</h1>
                   <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
                     <Radio className="h-2.5 w-2.5 animate-pulse text-emerald-400" /> Multi-Modal Neural
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground">Files, Folders & Vision Image Analytics</p>
+                <p className="text-[11px] sm:text-xs text-muted-foreground truncate [@media(max-height:480px)]:hidden">Files, Folders & Vision Image Analytics</p>
               </div>
             </div>
 
             {/* Action Controls */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               {/* Sidebar Toggle Button */}
               <Button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
                 variant="outline"
                 size="sm"
-                className="h-8 rounded-xl gap-1.5 text-xs hover:bg-cyan-500/10 hover:text-cyan-400 hover:border-cyan-500/20 transition-all hover:scale-105 active:scale-95"
+                className="h-10 sm:h-8 rounded-xl gap-1.5 px-3 text-xs hover:bg-cyan-500/10 hover:text-cyan-400 hover:border-cyan-500/20 transition-all hover:scale-105 active:scale-95"
               >
                 <Menu className="h-3.5 w-3.5" />
                 History
@@ -853,7 +853,7 @@ export default function ChatPage() {
                 onClick={resetChat}
                 variant="outline"
                 size="sm"
-                className="h-8 rounded-xl gap-1.5 text-xs hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/20 transition-all hover:scale-105 active:scale-95"
+                className="h-10 sm:h-8 rounded-xl gap-1.5 px-3 text-xs hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/20 transition-all hover:scale-105 active:scale-95"
               >
                 <RotateCcw className="h-3 w-3" />
                 New Chat
@@ -865,7 +865,7 @@ export default function ChatPage() {
         {/* CHAT MESSAGES CONTAINER */}
         <div
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto rounded-2xl border border-border/30 bg-card/30 backdrop-blur-sm p-4 sm:p-6 mb-4 flex flex-col space-y-6 custom-scrollbar"
+          className="flex-1 min-h-0 overflow-y-auto scroll-ios rounded-2xl border border-border/30 bg-card/30 backdrop-blur-sm p-3 sm:p-6 mb-2.5 sm:mb-4 [@media(max-height:480px)]:mb-1.5 flex flex-col space-y-4 sm:space-y-6 custom-scrollbar"
         >
           <AnimatePresence initial={false}>
             {messages.map((msg) => (
@@ -874,21 +874,21 @@ export default function ChatPage() {
                 initial={{ opacity: 0, y: 15, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 25 }}
-                className={`flex gap-3 ${msg.role === "bot" ? "" : "flex-row-reverse"}`}
+                className={`flex gap-2.5 sm:gap-3 min-w-0 ${msg.role === "bot" ? "" : "flex-row-reverse"}`}
               >
                 {/* Avatar */}
                 <div
-                  className={`shrink-0 h-9 w-9 rounded-xl flex items-center justify-center transition-all ${
+                  className={`shrink-0 h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center transition-all ${
                     msg.role === "bot"
                       ? "bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-400 text-white shadow-lg ring-2 ring-cyan-400/30"
                       : "bg-muted text-foreground"
                   }`}
                 >
-                  {msg.role === "bot" ? <Brain className="h-5 w-5 text-white animate-pulse" /> : <User className="h-5 w-5" />}
+                  {msg.role === "bot" ? <Brain className="h-4 w-4 sm:h-5 sm:w-5 text-white animate-pulse" /> : <User className="h-4 w-4 sm:h-5 sm:w-5" />}
                 </div>
 
                 {/* Message Bubble & Content */}
-                <div className="max-w-[90%] sm:max-w-[80%] space-y-2">
+                <div className="min-w-0 max-w-[88%] sm:max-w-[80%] space-y-2">
                   {/* Reasoning Trace Box */}
                   {msg.reasoning && (
                     <motion.div
@@ -926,7 +926,7 @@ export default function ChatPage() {
 
                   {/* Body Content with ChatGPT Streaming Typewriter */}
                   <div
-                    className={`p-4 rounded-2xl text-sm leading-relaxed shadow-sm transition-all ${
+                    className={`p-3 sm:p-4 rounded-2xl text-sm leading-relaxed shadow-sm transition-all break-words overflow-hidden ${
                       msg.role === "bot"
                         ? "bg-background border border-border/60 text-foreground rounded-tl-xs hover:border-border"
                         : "bg-primary text-primary-foreground rounded-tr-xs shadow-primary/20"
@@ -1087,14 +1087,14 @@ export default function ChatPage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {suggestedPrompts.map((prompt, i) => (
                   <motion.button
                     key={i}
                     onClick={() => handleSend(prompt.text)}
                     whileHover={{ scale: 1.01, y: -1 }}
                     whileTap={{ scale: 0.98 }}
-                    className="group flex items-center gap-2 px-3 py-2 rounded-xl border border-border/50 bg-card/70 hover:bg-card hover:border-cyan-500/30 hover:shadow-sm transition-all text-left min-w-0"
+                    className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border/50 bg-card/70 hover:bg-card hover:border-cyan-500/30 hover:shadow-sm transition-all text-left min-w-0"
                   >
                     <span className="text-base shrink-0">{prompt.icon}</span>
                     <div className="min-w-0 flex-1">
@@ -1207,25 +1207,25 @@ export default function ChatPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 12, scale: 0.95 }}
                 transition={{ duration: 0.2, type: "spring", stiffness: 400, damping: 25 }}
-                className="absolute bottom-16 left-2 z-50 w-56 rounded-2xl border border-border/70 bg-card/95 backdrop-blur-xl p-2 shadow-2xl space-y-1"
+                className="absolute bottom-16 left-1 sm:left-2 z-50 w-[min(15rem,calc(100vw-2rem))] rounded-2xl border border-border/70 bg-card/95 backdrop-blur-xl p-2 shadow-2xl space-y-1"
               >
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-all text-left group"
+                  className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2.5 text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-all text-left group"
                 >
                   <FileText className="h-4 w-4 text-blue-400 group-hover:scale-110 transition-transform" />
                   Upload Files (PDF, DOCX, TXT)
                 </button>
                 <button
                   onClick={() => folderInputRef.current?.click()}
-                  className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-all text-left group"
+                  className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2.5 text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-all text-left group"
                 >
                   <FolderUp className="h-4 w-4 text-amber-400 group-hover:scale-110 transition-transform" />
                   Upload Folder (Project/Docs)
                 </button>
                 <button
                   onClick={() => imageInputRef.current?.click()}
-                  className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-all text-left group"
+                  className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2.5 text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-all text-left group"
                 >
                   <ImageIcon className="h-4 w-4 text-emerald-400 group-hover:scale-110 transition-transform" />
                   Upload Image (Scan/Prescription)
@@ -1236,7 +1236,7 @@ export default function ChatPage() {
 
           {/* Main ChatGPT Input Bar */}
           <div
-            className={`flex items-center gap-2 p-2 rounded-2xl border bg-card/80 backdrop-blur-sm shadow-lg transition-all ${
+            className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-2xl border bg-card/80 backdrop-blur-sm shadow-lg transition-all ${
               isRecording
                 ? "border-red-500/50 ring-2 ring-red-500/30"
                 : "border-border/30 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20"
@@ -1245,7 +1245,7 @@ export default function ChatPage() {
             <button
               type="button"
               onClick={() => setShowUploadMenu(!showUploadMenu)}
-              className={`shrink-0 h-10 w-10 rounded-xl flex items-center justify-center transition-all ${
+              className={`shrink-0 h-11 w-11 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center transition-all ${
                 showUploadMenu
                   ? "bg-primary text-white shadow-md rotate-45"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -1257,32 +1257,33 @@ export default function ChatPage() {
 
             <input
               type="text"
+              enterKeyHint="send"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isLoading || isRecording}
               placeholder={
                 isLoading
-                  ? "ChatGPT Engine is generating response..."
+                  ? "Generating response..."
                   : isRecording
                   ? "Listening to voice input..."
-                  : "Describe symptoms, ask questions, or attach files/folders..."
+                  : "Describe symptoms or ask AI..."
               }
-              className={`flex-1 bg-transparent text-sm placeholder:text-muted-foreground/60 focus:outline-none py-3 px-2 disabled:opacity-50 ${
+              className={`flex-1 min-w-0 bg-transparent text-base md:text-sm placeholder:text-muted-foreground/60 focus:outline-none py-2.5 px-2 disabled:opacity-50 ${
                 isRecording ? "text-red-500 font-medium animate-pulse" : ""
               }`}
             />
 
             {/* Voice Recording Button & Soundwave Visualizer */}
             {isRecording ? (
-              <div className="flex items-center gap-1 px-2">
+              <div className="flex items-center gap-1 px-2 shrink-0">
                 <span className="h-4 w-1 bg-red-500 rounded-full animate-bounce" style={{ animationDelay: "0ms" }}></span>
                 <span className="h-6 w-1 bg-red-500 rounded-full animate-bounce" style={{ animationDelay: "150ms" }}></span>
                 <span className="h-3 w-1 bg-red-500 rounded-full animate-bounce" style={{ animationDelay: "300ms" }}></span>
                 <button
                   type="button"
                   onClick={toggleRecording}
-                  className="ml-1 text-xs font-bold text-red-500 hover:underline"
+                  className="ml-1 text-xs font-bold text-red-500 hover:underline min-h-[36px] px-1.5"
                 >
                   Stop
                 </button>
@@ -1291,7 +1292,7 @@ export default function ChatPage() {
               <button
                 type="button"
                 onClick={toggleRecording}
-                className="shrink-0 h-10 w-10 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                className="shrink-0 h-11 w-11 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
                 title="Voice Speech Typing"
               >
                 <Mic className="h-5 w-5" />
@@ -1301,7 +1302,7 @@ export default function ChatPage() {
             <Button
               onClick={() => handleSend()}
               disabled={isLoading || (!input.trim() && attachments.length === 0) || isRecording}
-              className="shrink-0 h-10 w-10 rounded-xl bg-primary hover:bg-primary/90 shadow-md transition-all hover:scale-105 active:scale-95 p-0 disabled:opacity-50"
+              className="shrink-0 h-11 w-11 sm:h-10 sm:w-10 rounded-xl bg-primary hover:bg-primary/90 shadow-md transition-all hover:scale-105 active:scale-95 p-0 disabled:opacity-50"
             >
               {isLoading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -1311,8 +1312,8 @@ export default function ChatPage() {
             </Button>
           </div>
 
-          <div className="flex items-center justify-center gap-1.5 mt-2.5">
-            <Shield className="h-3 w-3 text-muted-foreground/50" />
+          <div className="flex items-center justify-center gap-1.5 mt-2 [@media(max-height:480px)]:hidden">
+            <Shield className="h-3 w-3 text-muted-foreground/50 shrink-0" />
             <p className="text-[10px] text-muted-foreground/50 text-center">
               Encrypted & Private. MedAssist AI provides clinical guidance, not professional diagnosis.
             </p>

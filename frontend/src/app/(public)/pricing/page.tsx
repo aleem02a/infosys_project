@@ -137,7 +137,7 @@ function FaqItem({ q, a, index }: { q: string; a: string; index: number }) {
       variants={fadeUp}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.3 }}
+      viewport={{ once: true, amount: 0.05 }}
       className="border-b border-white/10 last:border-0"
     >
       <button
@@ -236,7 +236,7 @@ export default function PricingPage() {
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.05 }}
         className="relative mx-auto grid max-w-6xl gap-8 px-6 pb-28 md:grid-cols-3 md:items-start"
       >
         {plans.map((plan) => {

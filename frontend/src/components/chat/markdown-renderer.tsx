@@ -130,7 +130,7 @@ export function FormattedMarkdown({ content }: Props) {
 
   flushList("final");
 
-  return <div className="space-y-1 text-sm">{formattedElements}</div>;
+  return <div className="space-y-1 text-sm break-words [overflow-wrap:anywhere]">{formattedElements}</div>;
 }
 
 /**

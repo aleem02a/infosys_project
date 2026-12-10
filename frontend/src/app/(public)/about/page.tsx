@@ -89,7 +89,7 @@ export default function AboutPage() {
   };
 
   return (
-    <main className="relative overflow-hidden dark:bg-background dark:text-foreground">
+    <div className="relative overflow-hidden dark:bg-background dark:text-foreground">
       {/* ------------------------------------------------------------ */}
       {/*  HERO                                                         */}
       {/* ------------------------------------------------------------ */}
@@ -174,7 +174,7 @@ export default function AboutPage() {
             variants={fadeUp}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.05 }}
             className="mb-14 text-center"
           >
             <h2 className="text-3xl font-bold sm:text-4xl">Our Purpose</h2>
@@ -189,7 +189,7 @@ export default function AboutPage() {
               variants={scaleIn}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.05 }}
               custom={0}
               className="group relative rounded-2xl border border-white/10 bg-gradient-to-br from-blue-950/60 to-slate-900/60 p-8 backdrop-blur-xl transition-all hover:border-blue-500/40 hover:shadow-[0_0_40px_-12px_rgba(37,99,235,0.3)]"
             >
@@ -220,7 +220,7 @@ export default function AboutPage() {
               variants={scaleIn}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.05 }}
               custom={1}
               className="group relative rounded-2xl border border-white/10 bg-gradient-to-br from-violet-950/60 to-slate-900/60 p-8 backdrop-blur-xl transition-all hover:border-violet-500/40 hover:shadow-[0_0_40px_-12px_rgba(139,92,246,0.3)]"
             >
@@ -275,7 +275,7 @@ export default function AboutPage() {
                       variants={scaleIn}
                       initial="hidden"
                       whileInView="visible"
-                      viewport={{ once: true, amount: 0.3 }}
+                      viewport={{ once: true, amount: 0.05 }}
                       custom={i}
                       className="group flex flex-col items-center rounded-2xl border border-white/10 bg-white/5 p-8 text-center backdrop-blur-lg transition-all hover:border-blue-500/30 hover:bg-blue-500/5"
                     >
@@ -302,7 +302,7 @@ export default function AboutPage() {
                 variants={fadeUp}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 0.05 }}
                 className="mb-14 text-center"
               >
                 <h2 className="text-3xl font-bold sm:text-4xl">
@@ -321,7 +321,7 @@ export default function AboutPage() {
                     variants={fadeUp}
                     initial="hidden"
                     whileInView="visible"
-                    viewport={{ once: true, amount: 0.2 }}
+                    viewport={{ once: true, amount: 0.05 }}
                     custom={i}
                     className="group relative flex flex-col items-center rounded-2xl border border-white/10 bg-white/5 p-8 text-center backdrop-blur-lg transition-all hover:border-white/20 hover:shadow-xl"
                   >
@@ -355,7 +355,7 @@ export default function AboutPage() {
                 variants={fadeUp}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 0.05 }}
                 className="mb-14 text-center"
               >
                 <h2 className="text-3xl font-bold sm:text-4xl">
@@ -376,7 +376,7 @@ export default function AboutPage() {
                       variants={fadeUp}
                       initial="hidden"
                       whileInView="visible"
-                      viewport={{ once: true, amount: 0.2 }}
+                      viewport={{ once: true, amount: 0.05 }}
                       custom={i}
                       className={`group relative rounded-2xl border ${v.border} bg-gradient-to-br ${v.gradient} p-7 backdrop-blur-xl transition-all hover:scale-[1.03] hover:shadow-lg`}
                     >
@@ -406,7 +406,7 @@ export default function AboutPage() {
           variants={scaleIn}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.05 }}
           className="mx-auto max-w-4xl px-6"
         >
           <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue-600/20 via-blue-800/10 to-violet-600/20 p-12 text-center backdrop-blur-xl sm:p-16">
@@ -425,13 +425,13 @@ export default function AboutPage() {
             <div className="relative mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link 
                 href="/register" 
-                className={buttonVariants({ size: "lg", className: "group flex flex-row items-center justify-center gap-2 h-14 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-8 text-base font-semibold text-white shadow-lg shadow-blue-500/25 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-blue-500/40 hover:brightness-110" })}
+                className={buttonVariants({ size: "lg", className: "group w-full sm:w-auto flex flex-row items-center justify-center gap-2 h-14 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-8 text-base font-semibold text-white shadow-lg shadow-blue-500/25 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-blue-500/40 hover:brightness-110" })}
               >
                 <span>Get Started Free</span> <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
               <Link 
                 href="/contact" 
-                className={buttonVariants({ size: "lg", variant: "outline", className: "flex items-center justify-center h-14 rounded-full border-white/[0.1] bg-white/[0.03] px-8 text-base font-medium text-white backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-white/[0.2] hover:bg-white/[0.08]" })}
+                className={buttonVariants({ size: "lg", variant: "outline", className: "w-full sm:w-auto flex items-center justify-center h-14 rounded-full border-white/[0.1] bg-white/[0.03] px-8 text-base font-medium text-white backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-white/[0.2] hover:bg-white/[0.08]" })}
               >
                 Contact Sales
               </Link>
@@ -439,6 +439,6 @@ export default function AboutPage() {
           </div>
         </motion.div>
       </section>
-    </main>
+    </div>
   );
 }

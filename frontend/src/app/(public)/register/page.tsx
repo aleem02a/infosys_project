@@ -94,7 +94,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-80px)] flex justify-center items-center relative overflow-hidden bg-background py-12 px-4">
+    <div className="min-h-[calc(100dvh-4.5rem)] flex justify-center items-center relative overflow-hidden bg-background py-6 sm:py-12 px-4">
       {/* Static Ambient Background */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div 
@@ -113,7 +113,7 @@ export default function RegisterPage() {
         transition={{ type: "spring", stiffness: 90, damping: 20, mass: 0.8 }}
         className="w-full max-w-5xl z-10"
       >
-        <div className="bg-card dark:bg-slate-900/80 backdrop-blur-xl border border-border/50 rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col md:flex-row">
+        <div className="bg-card dark:bg-slate-900/80 backdrop-blur-xl border border-border/50 rounded-3xl sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col md:flex-row">
           
           {/* Left Side - Branding */}
           <div className="hidden md:flex md:w-5/12 bg-primary/5 p-12 flex-col justify-between relative overflow-hidden border-r border-border/50">
@@ -149,7 +149,7 @@ export default function RegisterPage() {
           </div>
 
           {/* Right Side - Form */}
-          <div className="w-full md:w-7/12 p-8 md:p-12 lg:p-16">
+          <div className="w-full md:w-7/12 p-5 sm:p-8 md:p-12 lg:p-16">
             <div className="flex flex-col mb-6">
               <h1 className="text-2xl font-bold tracking-tight text-foreground">Create an account</h1>
               <p className="text-sm text-muted-foreground mt-2">
@@ -175,12 +175,13 @@ export default function RegisterPage() {
               )}
             </AnimatePresence>
 
-            <form onSubmit={handleRegister} className="space-y-5">
-              <div className="grid grid-cols-2 gap-4">
+            <form onSubmit={handleRegister} className="space-y-4 sm:space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="firstName" className="px-1 text-xs uppercase tracking-wider text-muted-foreground font-semibold">First name</Label>
                   <Input 
                     id="firstName" 
+                    autoComplete="given-name"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="John" 
@@ -192,6 +193,7 @@ export default function RegisterPage() {
                   <Label htmlFor="lastName" className="px-1 text-xs uppercase tracking-wider text-muted-foreground font-semibold">Last name</Label>
                   <Input 
                     id="lastName" 
+                    autoComplete="family-name"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Doe" 
@@ -206,6 +208,9 @@ export default function RegisterPage() {
                 <Input 
                   id="email" 
                   type="email" 
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="john@example.com" 
@@ -219,6 +224,7 @@ export default function RegisterPage() {
                 <Input 
                   id="password" 
                   type="password" 
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••" 

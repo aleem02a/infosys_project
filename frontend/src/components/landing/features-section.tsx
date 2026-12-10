@@ -67,9 +67,9 @@ export function FeaturesSection() {
   return (
     <section id="features" className="pt-4 pb-16 bg-background">
       <div className="container mx-auto px-4 md:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-10">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 tracking-tight">Powerful Features for Your Health</h2>
-          <p className="text-lg text-muted-foreground">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 tracking-tight">Powerful Features for Your Health</h2>
+          <p className="text-base sm:text-lg text-muted-foreground">
             Experience the future of healthcare with our suite of AI-driven tools designed to provide you with unparalleled medical insights.
           </p>
         </div>
@@ -78,14 +78,14 @@ export function FeaturesSection() {
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+          viewport={{ once: true, amount: 0.05 }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8"
         >
           {features.map((feature, index) => (
             <motion.div
               key={index}
               variants={itemVariants}
-              className="group relative bg-card dark:bg-slate-800/40 rounded-[2rem] p-8 border border-primary dark:border-primary/20 shadow-sm dark:shadow-none hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+              className="group relative bg-card dark:bg-slate-800/40 rounded-3xl sm:rounded-[2rem] p-6 sm:p-8 border border-primary dark:border-primary/20 shadow-sm dark:shadow-none hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
             >
               {/* Subtle background glow on hover */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />

@@ -105,7 +105,7 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden dark:bg-background dark:text-foreground">
+    <div className="relative min-h-[100dvh] overflow-hidden dark:bg-background dark:text-foreground">
       {/* ── Ambient Background Glows ─────────────────────────────── */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-40 left-1/4 h-[500px] w-[500px] rounded-full bg-blue-600/10 blur-[120px]" />
@@ -143,7 +143,7 @@ export default function ContactPage() {
           <motion.h1
             variants={fadeUp}
             custom={1}
-            className="bg-gradient-to-b from-white to-white/70 bg-clip-text text-5xl font-extrabold tracking-tight text-transparent sm:text-6xl lg:text-7xl"
+            className="bg-gradient-to-b from-white to-white/70 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-6xl lg:text-7xl"
           >
             Get in Touch
           </motion.h1>
@@ -151,7 +151,7 @@ export default function ContactPage() {
           <motion.p
             variants={fadeUp}
             custom={2}
-            className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-neutral-400"
+            className="mx-auto mt-4 sm:mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-neutral-400"
           >
             Have a question about MedAssist AI, need technical support, or want
             to explore partnership opportunities? Our team is here to help.
@@ -168,30 +168,30 @@ export default function ContactPage() {
         </div>
       ) : (
         <>
-          <section className="mx-auto max-w-7xl px-6 pb-12">
-            <div className="grid gap-12 lg:grid-cols-5">
+          <section className="mx-auto max-w-7xl px-4 sm:px-6 pb-12">
+            <div className="grid gap-8 lg:gap-12 lg:grid-cols-5">
               {/* ── Left: Glassmorphism Contact Form (3 cols) ────── */}
               <motion.div
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, margin: "-60px" }}
+                viewport={{ once: true, amount: 0.05 }}
                 variants={fadeUp}
                 custom={0}
                 className="lg:col-span-3"
               >
-                <div className="relative rounded-2xl border border-white/[0.06] bg-white/[0.03] p-8 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-10">
+                <div className="relative rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 sm:p-8 shadow-2xl shadow-black/30 backdrop-blur-xl md:p-10">
                   <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/[0.05]" />
 
-                  <h2 className="mb-1 text-2xl font-bold text-white">
+                  <h2 className="mb-1 text-xl sm:text-2xl font-bold text-white">
                     Send Us a Message
                   </h2>
-                  <p className="mb-8 text-sm text-neutral-400">
+                  <p className="mb-6 sm:mb-8 text-sm text-neutral-400">
                     Fill out the form below and we&apos;ll get back to you as soon
                     as possible.
                   </p>
 
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid gap-6 sm:grid-cols-2">
+                  <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
+                    <div className="grid gap-5 sm:gap-6 sm:grid-cols-2">
                       <div>
                         <label
                           htmlFor="name"
@@ -203,11 +203,12 @@ export default function ContactPage() {
                           id="name"
                           name="name"
                           type="text"
+                          autoComplete="name"
                           required
                           value={formData.name}
                           onChange={handleChange}
                           placeholder="John Doe"
-                          className="w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
+                          className="w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-base md:text-sm text-white placeholder-neutral-500 outline-none transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
                         />
                       </div>
                       <div>
@@ -221,11 +222,14 @@ export default function ContactPage() {
                           id="email"
                           name="email"
                           type="email"
+                          inputMode="email"
+                          autoComplete="email"
+                          autoCapitalize="none"
                           required
                           value={formData.email}
                           onChange={handleChange}
                           placeholder="john@example.com"
-                          className="w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
+                          className="w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-base md:text-sm text-white placeholder-neutral-500 outline-none transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
                         />
                       </div>
                     </div>
@@ -243,7 +247,7 @@ export default function ContactPage() {
                         required
                         value={formData.subject}
                         onChange={handleChange}
-                        className="w-full appearance-none rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 [&>option]:bg-neutral-900 [&>option]:text-white"
+                        className="w-full appearance-none rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-base md:text-sm text-white outline-none transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 [&>option]:bg-neutral-900 [&>option]:text-white"
                       >
                         <option value="" disabled>
                           Select a subject…
@@ -271,7 +275,7 @@ export default function ContactPage() {
                         value={formData.message}
                         onChange={handleChange}
                         placeholder="Tell us how we can help…"
-                        className="w-full resize-none rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
+                        className="w-full resize-none rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-base md:text-sm text-white placeholder-neutral-500 outline-none transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
                       />
                     </div>
 
@@ -318,7 +322,7 @@ export default function ContactPage() {
                       key={item.label}
                       initial="hidden"
                       whileInView="visible"
-                      viewport={{ once: true, margin: "-40px" }}
+                      viewport={{ once: true, amount: 0.05 }}
                       variants={scaleIn}
                       custom={i}
                       className="group relative rounded-2xl border border-white/[0.06] bg-white/[0.03] p-6 backdrop-blur-lg transition-all duration-300 hover:border-white/[0.12] hover:bg-white/[0.05]"
@@ -352,7 +356,7 @@ export default function ContactPage() {
                 <motion.div
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, margin: "-40px" }}
+                  viewport={{ once: true, amount: 0.05 }}
                   variants={scaleIn}
                   custom={3}
                   className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-600/10 to-indigo-600/10 p-6 backdrop-blur-lg"
@@ -378,7 +382,7 @@ export default function ContactPage() {
               <motion.div
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, margin: "-60px" }}
+                viewport={{ once: true, amount: 0.05 }}
                 className="mb-14 text-center"
               >
                 <motion.h2
@@ -406,7 +410,7 @@ export default function ContactPage() {
                       key={opt.title}
                       initial="hidden"
                       whileInView="visible"
-                      viewport={{ once: true, margin: "-40px" }}
+                      viewport={{ once: true, amount: 0.05 }}
                       variants={fadeUp}
                       custom={i}
                       className="group relative flex flex-col rounded-2xl border border-white/[0.06] bg-white/[0.02] p-8 backdrop-blur-md transition-all duration-300 hover:border-white/[0.12] hover:bg-white/[0.04]"
@@ -485,6 +489,6 @@ export default function ContactPage() {
           </div>
         </motion.div>
       </section>
-    </main>
+    </div>
   );
 }

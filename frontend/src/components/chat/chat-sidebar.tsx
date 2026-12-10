@@ -316,17 +316,17 @@ function ConversationItem({
         </div>
       </button>
 
-      {/* Hover Action Buttons */}
-      <div className="absolute right-2 top-2 opacity-0 group-hover/item:opacity-100 transition-opacity flex items-center gap-0.5">
+      {/* Action Buttons (always visible on touch devices, hover on desktop) */}
+      <div className="absolute right-2 top-2 opacity-100 lg:opacity-0 lg:group-hover/item:opacity-100 transition-opacity flex items-center gap-0.5">
         <button
           onClick={(e) => {
             e.stopPropagation();
             setContextMenuId(contextMenuId === conv.id ? null : conv.id);
           }}
-          className="p-1 rounded-md text-slate-500 hover:text-white hover:bg-white/10 transition-all"
+          className="p-2 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-all"
           title="More options"
         >
-          <MoreHorizontal className="h-3.5 w-3.5" />
+          <MoreHorizontal className="h-4 w-4" />
         </button>
       </div>
 
@@ -437,7 +437,7 @@ export function ChatSidebar({
 
   return (
     <>
-      {/* ── Collapsed Toggle Button ── */}
+      {/* ── Collapsed Toggle Button (desktop only; mobile uses header History button) ── */}
       <AnimatePresence>
         {!isOpen && (
           <motion.button
@@ -446,7 +446,7 @@ export function ChatSidebar({
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.2 }}
             onClick={onToggle}
-            className="fixed left-0 top-1/2 -translate-y-1/2 z-40 bg-card/80 backdrop-blur-md border border-border/30 rounded-r-xl p-2.5 text-muted-foreground hover:text-foreground hover:bg-card transition-all shadow-lg group"
+            className="hidden lg:flex fixed left-0 top-1/2 -translate-y-1/2 z-40 bg-card/80 backdrop-blur-md border border-border/30 rounded-r-xl p-2.5 text-muted-foreground hover:text-foreground hover:bg-card transition-all shadow-lg group"
             title="Open sidebar"
           >
             <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
@@ -461,7 +461,7 @@ export function ChatSidebar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 lg:hidden"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
             onClick={onToggle}
           />
         )}
@@ -475,7 +475,7 @@ export function ChatSidebar({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -320, opacity: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="fixed left-0 top-0 bottom-0 z-50 w-[300px] flex flex-col bg-gradient-to-b from-[#0a0f1c] via-[#0d1424] to-[#0a0f1c] border-r border-white/5 shadow-2xl"
+            className="fixed left-0 top-0 bottom-0 z-50 w-[min(85vw,300px)] flex flex-col bg-gradient-to-b from-[#0a0f1c] via-[#0d1424] to-[#0a0f1c] border-r border-white/5 shadow-2xl pt-safe pb-safe pl-safe"
           >
             {/* ── Sidebar Header ── */}
             <div className="flex items-center justify-between px-4 py-5 border-b border-white/5 shrink-0">
@@ -534,16 +534,19 @@ export function ChatSidebar({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
                 <input
                   type="text"
+                  enterKeyHint="search"
+                  autoCapitalize="none"
+                  autoCorrect="off"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={showArchived ? "Search archived..." : "Search conversations..."}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/5 border border-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 focus:border-cyan-500/30 transition-all"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/5 border border-white/5 text-base md:text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 focus:border-cyan-500/30 transition-all"
                 />
               </div>
             </div>
 
             {/* ── Conversation List ── */}
-            <div className="flex-1 overflow-y-auto px-2 pb-4 custom-scrollbar min-h-0">
+            <div className="flex-1 overflow-y-auto scroll-ios px-2 pb-4 custom-scrollbar min-h-0">
               {grouped.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-12 text-center px-4">
                   <div className="h-14 w-14 rounded-2xl bg-white/5 flex items-center justify-center mb-4">

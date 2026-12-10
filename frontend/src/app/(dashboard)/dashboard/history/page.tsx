@@ -91,7 +91,7 @@ export default function MedicalHistory() {
         </motion.div>
       </div>
 
-      <div className="glass-card rounded-3xl p-8 relative min-h-[50vh]">
+      <div className="glass-card rounded-3xl p-4 sm:p-6 md:p-8 relative min-h-[50vh]">
         {loading ? (
           <div className="absolute inset-0 flex items-center justify-center">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -108,13 +108,13 @@ export default function MedicalHistory() {
           </div>
         ) : (
           <>
-            <div className="absolute left-[40px] md:left-[50%] top-8 bottom-8 w-0.5 bg-border/50" />
+            <div className="absolute left-7 sm:left-[40px] md:left-[50%] top-6 sm:top-8 bottom-6 sm:bottom-8 w-0.5 bg-border/50" />
             
             <motion.div 
               variants={containerVariants} 
               initial="hidden" 
               animate="show"
-              className="space-y-12"
+              className="space-y-8 sm:space-y-12"
             >
               {records.map((event, i) => {
                 const dateObj = event.date?.toDate ? event.date.toDate() : new Date(event.date);
@@ -126,31 +126,31 @@ export default function MedicalHistory() {
                     {/* Center Dot */}
                     <motion.div 
                       whileHover={{ scale: 1.2, rotate: 10 }}
-                      className="absolute left-[40px] md:left-[50%] w-12 h-12 -ml-6 rounded-full bg-background border-4 border-primary flex items-center justify-center z-10 shadow-lg cursor-pointer"
+                      className="absolute left-7 sm:left-[40px] md:left-[50%] w-10 h-10 -ml-5 sm:w-12 sm:h-12 sm:-ml-6 rounded-full bg-background border-4 border-primary flex items-center justify-center z-10 shadow-lg cursor-pointer"
                     >
                       {getIconForType(event.type)}
                     </motion.div>
                     
-                    <div className={`w-[calc(100%-80px)] ml-[80px] md:w-[calc(50%-40px)] md:ml-0 ${i % 2 === 0 ? 'md:pl-10' : 'md:pr-10 text-left md:text-right'}`}>
+                    <div className={`w-[calc(100%-56px)] ml-[56px] sm:w-[calc(100%-80px)] sm:ml-[80px] md:w-[calc(50%-40px)] md:ml-0 ${i % 2 === 0 ? 'md:pl-10' : 'md:pr-10 text-left md:text-right'}`}>
                       <motion.div 
                         whileHover={{ scale: 1.02, y: -2 }}
-                        className="p-6 rounded-2xl bg-card border border-border/50 shadow-sm hover:border-primary/50 hover:shadow-primary/10 hover:shadow-xl transition-all group relative overflow-hidden"
+                        className="p-4 sm:p-6 rounded-2xl bg-card border border-border/50 shadow-sm hover:border-primary/50 hover:shadow-primary/10 hover:shadow-xl transition-all group relative overflow-hidden"
                       >
-                        {/* Hidden action buttons appearing on hover */}
-                        <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                          <button onClick={() => { setEditingRecord(event); setIsModalOpen(true); }} className="p-2 bg-background/80 backdrop-blur rounded-full hover:text-primary transition-colors hover:bg-background shadow-sm border border-border/50">
+                        {/* Action buttons always accessible on mobile touchscreens, hover-revealed on desktop */}
+                        <div className="flex justify-end gap-2 mb-2 md:mb-0 md:absolute md:top-4 md:right-4 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+                          <button onClick={() => { setEditingRecord(event); setIsModalOpen(true); }} aria-label="Edit record" className="p-2.5 sm:p-2 bg-background/80 backdrop-blur rounded-full hover:text-primary transition-colors hover:bg-background shadow-sm border border-border/50">
                             <Edit2 className="w-4 h-4" />
                           </button>
-                          <button onClick={() => handleDeleteClick(event)} className="p-2 bg-background/80 backdrop-blur rounded-full hover:text-destructive transition-colors hover:bg-background shadow-sm border border-border/50">
+                          <button onClick={() => handleDeleteClick(event)} aria-label="Delete record" className="p-2.5 sm:p-2 bg-background/80 backdrop-blur rounded-full hover:text-destructive transition-colors hover:bg-background shadow-sm border border-border/50">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
 
-                        <span className="text-primary font-bold text-sm tracking-wider uppercase mb-2 block">
+                        <span className="text-primary font-bold text-xs sm:text-sm tracking-wider uppercase mb-1.5 sm:mb-2 block">
                           {monthDay}, {year}
                         </span>
-                        <h3 className="text-xl font-bold mb-2">{event.title}</h3>
-                        <p className="text-muted-foreground">{event.description}</p>
+                        <h3 className="text-lg sm:text-xl font-bold mb-1.5 sm:mb-2">{event.title}</h3>
+                        <p className="text-sm sm:text-base text-muted-foreground">{event.description}</p>
                       </motion.div>
                     </div>
                   </motion.div>

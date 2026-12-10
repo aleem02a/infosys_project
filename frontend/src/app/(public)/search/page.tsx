@@ -75,33 +75,33 @@ function SearchResultsContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-background pt-8 pb-24">
+    <div className="min-h-[100dvh] bg-slate-50 dark:bg-background pt-6 sm:pt-8 pb-16 sm:pb-24">
       <div className="container max-w-5xl mx-auto px-4">
         
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
+        <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6 sm:mb-8">
           <Link href="/" className="hover:text-primary transition-colors">Home</Link>
           <ChevronRight className="w-4 h-4" />
           <span className="text-foreground font-medium">Search Results</span>
         </nav>
 
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2 break-words">
               Results for <span className="text-primary bg-primary/10 px-2 py-1 rounded-md">&quot;{query}&quot;</span>
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               {loading ? "Searching our database..." : `Found ${results.length} matching ${results.length === 1 ? 'result' : 'results'}`}
             </p>
           </div>
 
-          <div className="flex items-center gap-3 bg-white dark:bg-card p-1.5 rounded-xl border border-border/50 shadow-sm">
+          <div className="flex items-center justify-between sm:justify-start gap-3 bg-white dark:bg-card p-1.5 rounded-xl border border-border/50 shadow-sm w-full sm:w-auto">
             <span className="text-sm font-medium text-muted-foreground pl-2">Sort by:</span>
             <select 
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-slate-100 dark:bg-muted border-none rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer transition-colors hover:bg-slate-200 dark:hover:bg-muted/80"
+              className="bg-slate-100 dark:bg-muted border-none rounded-lg px-3 py-2 text-base md:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer transition-colors hover:bg-slate-200 dark:hover:bg-muted/80"
             >
               <option value="relevance">Relevance</option>
               <option value="latest">Latest</option>

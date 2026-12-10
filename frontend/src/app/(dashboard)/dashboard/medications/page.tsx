@@ -81,7 +81,7 @@ export default function Medications() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="w-10 h-10 animate-spin text-primary" />
       </div>
     );
@@ -120,39 +120,39 @@ export default function Medications() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
                   key={med.id} 
-                  className={`relative group overflow-hidden glass-card p-6 rounded-3xl border-l-4 transition-all ${med.taken ? 'border-l-success bg-success/5' : 'border-l-warning bg-warning/5 hover:border-warning/50'}`}
+                  className={`relative group overflow-hidden glass-card p-4 sm:p-6 rounded-3xl border-l-4 transition-all ${med.taken ? 'border-l-success bg-success/5' : 'border-l-warning bg-warning/5 hover:border-warning/50'}`}
                 >
-                  <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <button onClick={() => { setEditingMed(med); setIsModalOpen(true); }} className="p-2 bg-background/80 backdrop-blur rounded-full hover:text-primary transition-colors hover:bg-background shadow-sm border border-border/50">
+                  <div className="flex justify-end gap-2 mb-2 md:mb-0 md:absolute md:top-4 md:right-4 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+                    <button onClick={() => { setEditingMed(med); setIsModalOpen(true); }} aria-label="Edit medication" className="p-2.5 sm:p-2 bg-background/80 backdrop-blur rounded-full hover:text-primary transition-colors hover:bg-background shadow-sm border border-border/50">
                       <Edit2 className="w-4 h-4" />
                     </button>
-                    <button onClick={() => setMedToDelete(med)} className="p-2 bg-background/80 backdrop-blur rounded-full hover:text-destructive transition-colors hover:bg-background shadow-sm border border-border/50">
+                    <button onClick={() => setMedToDelete(med)} aria-label="Delete medication" className="p-2.5 sm:p-2 bg-background/80 backdrop-blur rounded-full hover:text-destructive transition-colors hover:bg-background shadow-sm border border-border/50">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${med.taken ? 'bg-success/20 text-success' : 'bg-warning/20 text-warning'}`}>
-                        <Pill className="w-6 h-6" />
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0 ${med.taken ? 'bg-success/20 text-success' : 'bg-warning/20 text-warning'}`}>
+                        <Pill className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
-                      <div>
-                        <h3 className="text-lg font-bold flex items-center gap-2">
-                          {med.name} <span className="text-sm font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-md">{med.dosage}</span>
+                      <div className="min-w-0">
+                        <h3 className="text-base sm:text-lg font-bold flex flex-wrap items-center gap-2">
+                          {med.name} <span className="text-xs sm:text-sm font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-md">{med.dosage}</span>
                         </h3>
-                        <p className="text-sm text-muted-foreground">{med.purpose} &bull; {med.frequency}</p>
+                        <p className="text-xs sm:text-sm text-muted-foreground">{med.purpose} &bull; {med.frequency}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 md:flex-col md:items-end mt-4 md:mt-0">
+                    <div className="flex items-center justify-between md:justify-end gap-4 md:flex-col md:items-end mt-2 md:mt-0">
                       <div className="flex items-center gap-1.5 text-sm font-semibold">
                         <Clock className="w-4 h-4 text-muted-foreground" /> {med.time}
                       </div>
                       {med.taken ? (
-                        <div onClick={() => handleToggleTaken(med)} className="cursor-pointer flex items-center gap-1.5 text-xs font-bold text-success px-3 py-1 rounded-full border border-success/30 bg-success/10 hover:bg-success/20 transition-colors">
+                        <button type="button" onClick={() => handleToggleTaken(med)} className="cursor-pointer flex items-center gap-1.5 text-xs font-bold text-success px-3.5 min-h-[36px] py-1.5 rounded-full border border-success/30 bg-success/10 hover:bg-success/20 transition-colors">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Taken
-                        </div>
+                        </button>
                       ) : (
-                        <Button size="sm" onClick={() => handleToggleTaken(med)} className="rounded-full h-8 px-4 text-xs font-bold">Mark as Taken</Button>
+                        <Button size="sm" onClick={() => handleToggleTaken(med)} className="rounded-full h-9 px-4 text-xs font-bold">Mark as Taken</Button>
                       )}
                     </div>
                   </div>

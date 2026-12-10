@@ -107,18 +107,43 @@ export function Navbar() {
     }
   };
 
+  // Lock body scroll & close on Escape when mobile menu is open
+  React.useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
+  const handleMobileSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      setIsOpen(false);
+      setMobileMenuOpen(false);
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl transition-all">
-      <div className="w-full flex h-[4.5rem] items-center px-6 lg:px-10 gap-6">
+    <>
+    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/85 backdrop-blur-xl transition-all pt-safe">
+      <div className="w-full flex h-[4.25rem] sm:h-[4.5rem] items-center pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-10 gap-3 sm:gap-6">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 transition-transform hover:scale-105 active:scale-95 shrink-0">
           <div className="relative group/logo">
             <div className="absolute -inset-0.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 opacity-40 blur-md group-hover/logo:opacity-70 transition-opacity duration-500 animate-pulse"></div>
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] shadow-[0_4px_12px_rgba(37,99,235,0.3)] border border-white/20">
-              <Brain className="h-6 w-6 text-white drop-shadow-md animate-pulse" strokeWidth={2.5} />
+            <div className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] shadow-[0_4px_12px_rgba(37,99,235,0.3)] border border-white/20">
+              <Brain className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-md animate-pulse" strokeWidth={2.5} />
             </div>
           </div>
-          <span className="text-lg font-bold tracking-tight whitespace-nowrap">MedAssist AI</span>
+          <span className="text-base sm:text-lg font-bold tracking-tight whitespace-nowrap">MedAssist AI</span>
         </Link>
         
         {/* Desktop Search */}
@@ -128,6 +153,9 @@ export function Navbar() {
           </div>
           <input 
             type="text" 
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onFocus={() => setIsOpen(true)}
@@ -210,67 +238,104 @@ export function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile Menu Button */}
-        <div className="flex items-center gap-4 lg:hidden ml-auto">
+        {/* Mobile Actions */}
+        <div className="flex items-center gap-1.5 lg:hidden ml-auto">
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full"
+            aria-label="Open search and navigation"
+            className="h-11 w-11 rounded-full"
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            <Search className="h-5 w-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open menu"
+            className="h-11 w-11 rounded-full"
             onClick={() => setMobileMenuOpen(true)}
           >
             <Menu className="h-6 w-6" />
           </Button>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Navigation */}
+      {/* Mobile Navigation Drawer (outside header so backdrop-blur never clips fixed inset-0) */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div 
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-50 bg-background md:hidden"
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+            className="fixed inset-0 z-[70] h-[100dvh] w-full bg-background/98 backdrop-blur-2xl flex flex-col overflow-y-auto scroll-ios pt-safe pb-safe lg:hidden"
           >
-            <div className="container mx-auto flex h-20 items-center justify-between px-4">
-              <Link href="/" className="flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
-                  <Brain className="h-6 w-6 text-primary-foreground" />
+            <div className="w-full flex h-[4.25rem] sm:h-[4.5rem] items-center justify-between pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 border-b border-border/40 shrink-0">
+              <Link href="/" className="flex items-center gap-2.5" onClick={() => setMobileMenuOpen(false)}>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] shadow-md">
+                  <Brain className="h-5 w-5 text-white" />
                 </div>
-                <span className="text-xl font-bold tracking-tight">MedAssist AI</span>
+                <span className="text-lg font-bold tracking-tight">MedAssist AI</span>
               </Link>
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full"
+                aria-label="Close menu"
+                className="h-11 w-11 rounded-full"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <X className="h-6 w-6" />
               </Button>
             </div>
-            <nav className="container mx-auto flex flex-col gap-6 p-8 text-center">
-              {navigation.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className="text-lg font-medium text-foreground hover:text-primary transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {item.name}
-                </Link>
-              ))}
-              <div className="mt-8 flex flex-col gap-4">
-                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
-                  <Button className="w-full rounded-xl h-12 text-lg font-bold flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md text-white border-none">
+
+            <div className="pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 pt-5 pb-8 flex flex-col flex-1 gap-5 max-w-lg w-full mx-auto">
+              {/* Mobile Search */}
+              <form onSubmit={handleMobileSearchSubmit} className="relative">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <input
+                  type="search"
+                  enterKeyHint="search"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search symptoms, diseases, medicines..."
+                  className="w-full h-12 rounded-2xl border border-border/60 bg-muted/40 pl-10 pr-4 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              </form>
+
+              {/* Nav Links */}
+              <nav className="flex flex-col gap-1.5">
+                {navigation.map((item) => (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className="flex items-center justify-between min-h-[48px] px-4 py-3 rounded-2xl text-base font-semibold text-foreground hover:bg-muted/60 active:bg-muted active:scale-[0.99] transition-all"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span>{item.name}</span>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="mt-auto pt-4 border-t border-border/40 flex flex-col gap-3">
+                <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="w-full">
+                  <Button className="w-full rounded-2xl h-12 text-base font-bold flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg text-white border-none">
                     <User className="h-5 w-5 text-white" />
                     Login
                   </Button>
                 </Link>
               </div>
-            </nav>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

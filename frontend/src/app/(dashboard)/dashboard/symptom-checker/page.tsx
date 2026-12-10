@@ -414,17 +414,17 @@ export default function SymptomCheckerPage() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    <div className="md:col-span-2">
+                    <div className="sm:col-span-2">
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Full Name</Label>
-                      <Input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Full Name" className="rounded-xl" />
+                      <Input autoComplete="name" enterKeyHint="next" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Full Name" className="rounded-xl" />
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Age</Label>
-                      <Input value={age} onChange={e => setAge(e.target.value)} placeholder="Age" className="rounded-xl" />
+                      <Input inputMode="numeric" enterKeyHint="next" value={age} onChange={e => setAge(e.target.value)} placeholder="Age" className="rounded-xl" />
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Gender</Label>
-                      <select value={gender} onChange={e => setGender(e.target.value)} className="w-full h-10 rounded-xl border bg-background px-3 py-2 text-sm">
+                      <select value={gender} onChange={e => setGender(e.target.value)} className="w-full h-11 md:h-10 rounded-xl border bg-background px-3 py-2 text-base md:text-sm">
                         <option value="male">Male</option>
                         <option value="female">Female</option>
                         <option value="other">Other</option>
@@ -432,30 +432,30 @@ export default function SymptomCheckerPage() {
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Height (cm)</Label>
-                      <Input value={height} onChange={e => setHeight(e.target.value)} placeholder="175" className="rounded-xl" />
+                      <Input inputMode="decimal" enterKeyHint="next" value={height} onChange={e => setHeight(e.target.value)} placeholder="175" className="rounded-xl" />
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Weight (kg)</Label>
-                      <Input value={weight} onChange={e => setWeight(e.target.value)} placeholder="62" className="rounded-xl" />
+                      <Input inputMode="decimal" enterKeyHint="next" value={weight} onChange={e => setWeight(e.target.value)} placeholder="62" className="rounded-xl" />
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Blood Group</Label>
-                      <select value={bloodGroup} onChange={e => setBloodGroup(e.target.value)} className="w-full h-10 rounded-xl border bg-background px-3 py-2 text-sm">
+                      <select value={bloodGroup} onChange={e => setBloodGroup(e.target.value)} className="w-full h-11 md:h-10 rounded-xl border bg-background px-3 py-2 text-base md:text-sm">
                         <option value="">Select</option>
                         {BLOOD_GROUPS.map(bg => <option key={bg} value={bg}>{bg}</option>)}
                       </select>
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Temperature (°F)</Label>
-                      <Input value={temperature} onChange={e => setTemperature(e.target.value)} placeholder="99.1" className="rounded-xl" />
+                      <Input inputMode="decimal" enterKeyHint="next" value={temperature} onChange={e => setTemperature(e.target.value)} placeholder="99.1" className="rounded-xl" />
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Heart Rate (bpm)</Label>
-                      <Input value={heartRate} onChange={e => setHeartRate(e.target.value)} placeholder="88" className="rounded-xl" />
+                      <Input inputMode="numeric" enterKeyHint="next" value={heartRate} onChange={e => setHeartRate(e.target.value)} placeholder="88" className="rounded-xl" />
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Diabetes</Label>
-                      <select value={diabetes} onChange={e => setDiabetes(e.target.value)} className="w-full h-10 rounded-xl border bg-background px-3 py-2 text-sm">
+                      <select value={diabetes} onChange={e => setDiabetes(e.target.value)} className="w-full h-11 md:h-10 rounded-xl border bg-background px-3 py-2 text-base md:text-sm">
                         <option value="no">No</option>
                         <option value="yes">Yes</option>
                       </select>
@@ -463,14 +463,14 @@ export default function SymptomCheckerPage() {
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">BP (Systolic / Diastolic)</Label>
                       <div className="flex items-center gap-1.5">
-                        <Input value={bpSystolic} onChange={e => setBpSystolic(e.target.value)} placeholder="120" className="rounded-xl" />
+                        <Input inputMode="numeric" enterKeyHint="next" value={bpSystolic} onChange={e => setBpSystolic(e.target.value)} placeholder="120" className="rounded-xl" />
                         <span className="text-muted-foreground">/</span>
-                        <Input value={bpDiastolic} onChange={e => setBpDiastolic(e.target.value)} placeholder="80" className="rounded-xl" />
+                        <Input inputMode="numeric" enterKeyHint="done" value={bpDiastolic} onChange={e => setBpDiastolic(e.target.value)} placeholder="80" className="rounded-xl" />
                       </div>
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Smoking</Label>
-                      <select value={smoking} onChange={e => setSmoking(e.target.value)} className="w-full h-10 rounded-xl border bg-background px-3 py-2 text-sm">
+                      <select value={smoking} onChange={e => setSmoking(e.target.value)} className="w-full h-11 md:h-10 rounded-xl border bg-background px-3 py-2 text-base md:text-sm">
                         <option value="no">No</option>
                         <option value="yes">Yes</option>
                       </select>
@@ -556,7 +556,7 @@ export default function SymptomCheckerPage() {
 
                   <div>
                     <Label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Duration</Label>
-                    <select value={duration} onChange={e => setDuration(e.target.value)} className="w-full h-10 rounded-xl border bg-background px-3 py-2 text-sm">
+                    <select value={duration} onChange={e => setDuration(e.target.value)} className="w-full h-11 md:h-10 rounded-xl border bg-background px-3 py-2 text-base md:text-sm">
                       {DURATIONS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
                     </select>
                   </div>
@@ -639,18 +639,18 @@ export default function SymptomCheckerPage() {
                   Click the button below to query our 200-Tree Random Forest model across 658 disease categories.
                 </p>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
                 <Button 
                   onClick={handleReset} 
                   variant="outline" 
-                  className="group rounded-xl hover:border-border hover:bg-muted/70 transition-all hover:scale-105 active:scale-95"
+                  className="group rounded-xl h-11 flex-1 sm:flex-initial hover:border-border hover:bg-muted/70 transition-all hover:scale-105 active:scale-95"
                 >
                   <RotateCcw className="mr-2 h-4 w-4 transition-transform duration-500 ease-out group-hover:-rotate-180" /> Reset
                 </Button>
                 <Button
                   onClick={handleAnalyze}
                   disabled={isAnalyzing}
-                  className="group rounded-xl bg-gradient-to-r from-blue-600 via-primary to-indigo-600 hover:from-blue-500 hover:via-primary hover:to-indigo-500 text-white font-bold shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all duration-200 hover:scale-105 active:scale-95 px-6"
+                  className="group rounded-xl h-11 flex-[2] sm:flex-initial bg-gradient-to-r from-blue-600 via-primary to-indigo-600 hover:from-blue-500 hover:via-primary hover:to-indigo-500 text-white font-bold shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all duration-200 hover:scale-105 active:scale-95 px-5 sm:px-6"
                 >
                   {isAnalyzing ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

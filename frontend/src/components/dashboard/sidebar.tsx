@@ -36,28 +36,47 @@ const bottomNavItems = [
 interface SidebarProps {
   isOpen: boolean;
   onToggle: () => void;
+  onClose?: () => void;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
 }
 
-export function Sidebar({ isOpen, onToggle, onMouseEnter, onMouseLeave }: SidebarProps) {
+export function Sidebar({ isOpen, onToggle, onClose, onMouseEnter, onMouseLeave }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { signOut } = useAuth();
 
   const handleLogout = async () => {
     await signOut();
+    onClose?.();
     router.push("/login");
   };
 
+  const handleNavClick = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      onClose?.();
+    }
+  };
+
   return (
+    <>
+    {/* Mobile Backdrop */}
+    {isOpen && (
+      <div
+        onClick={onClose || onToggle}
+        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+        aria-hidden="true"
+      />
+    )}
     <aside
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={cn(
-        "fixed inset-y-0 left-0 z-40 border-r border-border/40 bg-card flex flex-col overflow-hidden",
-        "transition-[width] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)]",
-        isOpen ? "w-64" : "w-[68px]"
+        "fixed inset-y-0 left-0 z-50 md:z-40 border-r border-border/40 bg-card flex flex-col overflow-hidden pt-safe pb-safe pl-safe",
+        "transition-all duration-300 md:duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)]",
+        isOpen
+          ? "translate-x-0 w-[min(82vw,16rem)] md:w-64 shadow-2xl md:shadow-none"
+          : "-translate-x-full md:translate-x-0 md:w-[68px]"
       )}
     >
       {/* ─── Header: Hamburger + Logo ─── */}
@@ -87,7 +106,7 @@ export function Sidebar({ isOpen, onToggle, onMouseEnter, onMouseLeave }: Sideba
         </button>
 
         {isOpen && (
-          <Link href="/" className="flex items-center gap-2 animate-in fade-in duration-300">
+          <Link href="/" onClick={handleNavClick} className="flex items-center gap-2 animate-in fade-in duration-300">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary shadow-sm flex-shrink-0">
               <Brain className="h-5 w-5 text-primary-foreground" />
             </div>
@@ -97,7 +116,7 @@ export function Sidebar({ isOpen, onToggle, onMouseEnter, onMouseLeave }: Sideba
       </div>
 
       {/* ─── Navigation Items ─── */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden py-4 px-2 flex flex-col gap-0.5">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden scroll-ios py-4 px-2 flex flex-col gap-0.5">
         {isOpen && (
           <div className="mb-2 px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider animate-in fade-in duration-300">
             Menu
@@ -110,6 +129,7 @@ export function Sidebar({ isOpen, onToggle, onMouseEnter, onMouseLeave }: Sideba
             <Link
               key={item.href}
               href={item.href}
+              onClick={handleNavClick}
               className={cn(
                 "relative flex items-center rounded-xl text-sm font-medium transition-all duration-300 group",
                 isOpen
@@ -147,6 +167,7 @@ export function Sidebar({ isOpen, onToggle, onMouseEnter, onMouseLeave }: Sideba
             <Link
               key={item.href}
               href={item.href}
+              onClick={handleNavClick}
               className={cn(
                 "relative flex items-center rounded-xl text-sm font-medium transition-all duration-300 group",
                 isOpen
@@ -196,5 +217,6 @@ export function Sidebar({ isOpen, onToggle, onMouseEnter, onMouseLeave }: Sideba
         </div>
       </div>
     </aside>
+    </>
   );
 }

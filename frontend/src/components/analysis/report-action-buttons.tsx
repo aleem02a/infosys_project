@@ -138,9 +138,9 @@ export function ReportActionButtons({ reportData, userProfile, onSaved }: Report
     <div className="relative inline-flex items-center gap-2.5 flex-wrap">
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="absolute -top-12 right-0 z-50 animate-in fade-in slide-in-from-bottom-2 duration-200 px-3.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs font-semibold text-emerald-400 shadow-2xl backdrop-blur-md whitespace-nowrap flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-          {toastMessage}
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-auto sm:bottom-auto sm:absolute sm:-top-12 sm:right-0 z-50 animate-in fade-in slide-in-from-bottom-2 duration-200 px-3.5 py-2 sm:py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs font-semibold text-emerald-400 shadow-2xl backdrop-blur-md flex items-center gap-2 max-w-[calc(100vw-2rem)]">
+          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
+          <span className="truncate">{toastMessage}</span>
         </div>
       )}
 

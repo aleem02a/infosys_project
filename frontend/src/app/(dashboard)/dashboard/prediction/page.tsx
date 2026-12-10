@@ -428,7 +428,7 @@ export default function PredictionPage() {
     { label: "Symptoms", icon: Stethoscope },
   ];
 
-  const selectClass = "flex h-10 w-full items-center rounded-xl border border-input bg-background/50 px-3 py-2 text-sm appearance-none cursor-pointer transition-all duration-200 hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%239ca3af%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-9";
+  const selectClass = "flex h-11 md:h-10 w-full items-center rounded-xl border border-input bg-background/50 px-3 py-2 text-base md:text-sm appearance-none cursor-pointer transition-all duration-200 hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%239ca3af%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-9";
 
   const canPredict = symptoms.length > 0;
 
@@ -453,9 +453,9 @@ export default function PredictionPage() {
             </h1>
             <p className="text-muted-foreground mt-1 text-sm">Analysis based on {symptoms.length} symptoms and {Object.keys(vitals).length} clinical parameters.</p>
           </div>
-          <div className="flex gap-3">
-            <Button onClick={handleReset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> New Prediction</Button>
-            <Link href="/dashboard/reports" className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-medium shadow-md hover:bg-primary/90 transition-all">
+          <div className="flex flex-wrap gap-3 w-full md:w-auto">
+            <Button onClick={handleReset} variant="outline" className="rounded-xl h-11 flex-1 sm:flex-initial"><RotateCcw className="mr-2 h-4 w-4" /> New Prediction</Button>
+            <Link href="/dashboard/reports" className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-medium shadow-md hover:bg-primary/90 transition-all flex-1 sm:flex-initial">
               <FileText className="h-4 w-4" /> Generate Report
             </Link>
           </div>
@@ -464,18 +464,18 @@ export default function PredictionPage() {
         {/* Primary Diagnosis */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-card rounded-3xl p-1 overflow-hidden relative border-primary/20 shadow-xl shadow-primary/5">
           <div className="absolute top-0 right-0 p-6 opacity-5"><Brain className="w-40 h-40" /></div>
-          <div className="relative p-6 md:p-8 bg-gradient-to-br from-background/80 to-muted/10 backdrop-blur-sm rounded-[22px]">
-            <div className="flex justify-between items-start mb-3">
-              <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase flex items-center gap-2"><Brain className="w-3.5 h-3.5 text-primary" /> AI Primary Diagnosis</p>
-              <div className={`px-3 py-1 rounded-full text-xs font-bold border shadow-sm ${
+          <div className="relative p-5 sm:p-6 md:p-8 bg-gradient-to-br from-background/80 to-muted/10 backdrop-blur-sm rounded-[22px]">
+            <div className="flex justify-between items-start gap-2 mb-3">
+              <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase flex items-center gap-2"><Brain className="w-3.5 h-3.5 text-primary shrink-0" /> AI Primary Diagnosis</p>
+              <div className={`px-3 py-1 rounded-full text-xs font-bold border shadow-sm shrink-0 ${
                 result.riskLevel === "Critical" ? "bg-red-500/20 text-red-500 border-red-500/30" :
                 result.riskLevel === "High" ? "bg-red-500/15 text-red-500 border-red-500/20" :
                 result.riskLevel === "Medium" ? "bg-amber-500/15 text-amber-500 border-amber-500/20" :
                 "bg-emerald-500/15 text-emerald-500 border-emerald-500/20"
               }`}>{result.riskLevel} Risk</div>
             </div>
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mt-1 mb-4">{result.primaryDiagnosis}</h2>
-            <div className="flex gap-8 items-end">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mt-1 mb-4 break-words">{result.primaryDiagnosis}</h2>
+            <div className="flex flex-wrap gap-5 sm:gap-8 items-end">
               <div><p className="text-xs text-muted-foreground font-semibold mb-1">Confidence</p><p className="text-3xl font-bold text-primary">{result.confidence}%</p></div>
               <div><p className="text-xs text-muted-foreground font-semibold mb-1">Symptoms Matched</p><p className="text-xl font-bold">{symptoms.length}</p></div>
               <div><p className="text-xs text-muted-foreground font-semibold mb-1">Parameters Analyzed</p><p className="text-xl font-bold">15+</p></div>
@@ -493,8 +493,8 @@ export default function PredictionPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={result.predictions} margin={{ top: 5, right: 10, bottom: 5, left: -10 }} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--color-border)" opacity={0.3} />
-                    <XAxis type="number" domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--color-muted-foreground)' }} />
-                    <YAxis dataKey="disease" type="category" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--color-foreground)', fontWeight: 600 }} width={130} />
+                    <XAxis type="number" domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)' }} />
+                    <YAxis dataKey="disease" type="category" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--color-foreground)', fontWeight: 600 }} width={95} />
                     <Tooltip contentStyle={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)', borderRadius: '12px' }} formatter={(value: number) => [`${value}%`, "Probability"]} />
                     <Bar dataKey="probability" radius={[0, 6, 6, 0]} barSize={24}>
                       {result.predictions.map((entry, i) => (
@@ -602,16 +602,16 @@ export default function PredictionPage() {
       </div>
 
       {/* Step Indicator */}
-      <div className="glass-card rounded-2xl p-3 mx-auto w-fit max-w-full">
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+      <div className="glass-card rounded-2xl p-2 sm:p-3 mx-auto w-full sm:w-fit max-w-full">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
           {steps.map((step, i) => {
             const isCompleted = i < activeStep;
             const isActive = i === activeStep;
             return (
-              <div key={i} className="flex items-center gap-1.5">
+              <div key={i} className="flex items-center gap-1.5 shrink-0">
                 <button
                   onClick={() => setActiveStep(i)}
-                  className={`relative flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-300 active:scale-[0.97] ${
+                  className={`relative flex items-center gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-300 active:scale-[0.97] ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
                       : isCompleted
@@ -645,20 +645,20 @@ export default function PredictionPage() {
       <AnimatePresence mode="wait">
         {/* Step 0: Patient Info */}
         {activeStep === 0 && (
-          <motion.div key="s0" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }} className="glass-card rounded-3xl p-6 md:p-8">
-            <motion.h2 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="text-lg font-bold mb-6 flex items-center gap-2.5">
+          <motion.div key="s0" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }} className="glass-card rounded-3xl p-4 sm:p-6 md:p-8">
+            <motion.h2 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="text-base sm:text-lg font-bold mb-5 sm:mb-6 flex flex-wrap items-center gap-2.5">
               <div className="h-8 w-8 rounded-lg bg-primary/15 flex items-center justify-center"><User className="h-4 w-4 text-primary" /></div>
               Patient Information
               {dbUser?.fullName && (
-                <motion.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, type: "spring" }} className="ml-auto text-xs font-medium text-emerald-500 bg-emerald-500/10 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <motion.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, type: "spring" }} className="sm:ml-auto text-xs font-medium text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full flex items-center gap-1.5">
                   <CheckCircle2 className="h-3 w-3" /> Auto-filled from profile
                 </motion.span>
               )}
             </motion.h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
               {[
-                { label: "Full Name", span: "col-span-2 md:col-span-1", node: <Input value={patientInfo.name} onChange={e => setPatientInfo({ ...patientInfo, name: e.target.value })} placeholder="Enter your name" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30 focus-visible:border-primary/50 focus-visible:ring-primary/20" /> },
-                { label: "Age", node: <Input type="number" value={patientInfo.age} onChange={e => setPatientInfo({ ...patientInfo, age: e.target.value })} placeholder="Years" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30" /> },
+                { label: "Full Name", span: "sm:col-span-2 md:col-span-1", node: <Input autoComplete="name" enterKeyHint="next" value={patientInfo.name} onChange={e => setPatientInfo({ ...patientInfo, name: e.target.value })} placeholder="Enter your name" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30 focus-visible:border-primary/50 focus-visible:ring-primary/20" /> },
+                { label: "Age", node: <Input type="number" inputMode="numeric" enterKeyHint="next" value={patientInfo.age} onChange={e => setPatientInfo({ ...patientInfo, age: e.target.value })} placeholder="Years" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30" /> },
                 { label: "Gender", node: (
                   <div className="relative group">
                     <select className={selectClass} value={patientInfo.gender} onChange={(e) => setPatientInfo({ ...patientInfo, gender: e.target.value })}>
@@ -669,8 +669,8 @@ export default function PredictionPage() {
                     </select>
                   </div>
                 )},
-                { label: "Weight (kg)", node: <Input type="number" value={patientInfo.weight} onChange={e => setPatientInfo({ ...patientInfo, weight: e.target.value })} placeholder="e.g. 70" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30" /> },
-                { label: "Height (cm)", node: <Input type="number" value={patientInfo.height} onChange={e => setPatientInfo({ ...patientInfo, height: e.target.value })} placeholder="e.g. 175" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30" /> },
+                { label: "Weight (kg)", node: <Input type="number" inputMode="decimal" enterKeyHint="next" value={patientInfo.weight} onChange={e => setPatientInfo({ ...patientInfo, weight: e.target.value })} placeholder="e.g. 70" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30" /> },
+                { label: "Height (cm)", node: <Input type="number" inputMode="decimal" enterKeyHint="done" value={patientInfo.height} onChange={e => setPatientInfo({ ...patientInfo, height: e.target.value })} placeholder="e.g. 175" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30" /> },
                 ...(bmi ? [{ label: "BMI (Calculated)", node: (
                   <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className={`h-11 flex items-center gap-2 px-4 rounded-xl border bg-muted/20 text-sm font-bold ${
                     bmi < 18.5 ? "text-blue-400 border-blue-400/20" : bmi < 25 ? "text-emerald-500 border-emerald-500/20" : bmi < 30 ? "text-amber-500 border-amber-500/20" : "text-red-500 border-red-500/20"
@@ -747,13 +747,13 @@ export default function PredictionPage() {
 
         {/* Step 1: Vitals */}
         {activeStep === 1 && (
-          <motion.div key="s1" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }} className="glass-card rounded-3xl p-6 md:p-8">
-            <motion.h2 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="text-lg font-bold mb-2 flex items-center gap-2.5">
+          <motion.div key="s1" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }} className="glass-card rounded-3xl p-4 sm:p-6 md:p-8">
+            <motion.h2 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="text-base sm:text-lg font-bold mb-2 flex items-center gap-2.5">
               <div className="h-8 w-8 rounded-lg bg-red-400/15 flex items-center justify-center"><Activity className="h-4 w-4 text-red-400" /></div>
               Vitals & Lab Values
             </motion.h2>
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-xs text-muted-foreground mb-6">These values significantly improve ML prediction accuracy. Leave blank for defaults.</motion.p>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-xs text-muted-foreground mb-5 sm:mb-6">These values significantly improve ML prediction accuracy. Leave blank for defaults.</motion.p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
               {[
                 { label: "BP Systolic (mmHg)", placeholder: "120", value: vitals.bp_systolic, key: "bp_systolic", icon: "🫀" },
                 { label: "BP Diastolic (mmHg)", placeholder: "80", value: vitals.bp_diastolic, key: "bp_diastolic", icon: "🫀" },
@@ -767,6 +767,7 @@ export default function PredictionPage() {
                   </Label>
                   <Input
                     type="number"
+                    inputMode={field.step ? "decimal" : "numeric"}
                     step={field.step || "1"}
                     placeholder={field.placeholder}
                     value={field.value}
@@ -791,12 +792,12 @@ export default function PredictionPage() {
 
         {/* Step 2: Lifestyle */}
         {activeStep === 2 && (
-          <motion.div key="s2" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }} className="glass-card rounded-3xl p-6 md:p-8">
-            <motion.h2 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="text-lg font-bold mb-6 flex items-center gap-2.5">
+          <motion.div key="s2" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }} className="glass-card rounded-3xl p-4 sm:p-6 md:p-8">
+            <motion.h2 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="text-base sm:text-lg font-bold mb-5 sm:mb-6 flex items-center gap-2.5">
               <div className="h-8 w-8 rounded-lg bg-emerald-500/15 flex items-center justify-center"><Dumbbell className="h-4 w-4 text-emerald-500" /></div>
               Lifestyle Factors
             </motion.h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
               {[
                 { label: "Exercise", icon: "🏃", node: (
                   <select className={selectClass} value={lifestyle.exercise} onChange={e => setLifestyle({ ...lifestyle, exercise: e.target.value })}>
@@ -806,7 +807,7 @@ export default function PredictionPage() {
                     <option value="regular">💪 Regular (5+/week)</option>
                   </select>
                 )},
-                { label: "Sleep (hours/night)", icon: "😴", node: <Input type="number" value={lifestyle.sleep} onChange={e => setLifestyle({ ...lifestyle, sleep: e.target.value })} placeholder="e.g. 7" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30" /> },
+                { label: "Sleep (hours/night)", icon: "😴", node: <Input type="number" inputMode="decimal" enterKeyHint="done" value={lifestyle.sleep} onChange={e => setLifestyle({ ...lifestyle, sleep: e.target.value })} placeholder="e.g. 7" className="bg-background/50 rounded-xl h-11 transition-all duration-200 hover:border-primary/30" /> },
                 { label: "Stress Level", icon: "🧠", node: (
                   <select className={selectClass} value={lifestyle.stress} onChange={e => setLifestyle({ ...lifestyle, stress: e.target.value })}>
                     <option value="low">😌 Low</option>
@@ -883,15 +884,15 @@ export default function PredictionPage() {
 
         {/* Step 3: Symptoms */}
         {activeStep === 3 && (
-          <motion.div key="s3" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }} className="glass-card rounded-3xl p-6 md:p-8">
-            <motion.h2 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="text-lg font-bold mb-6 flex items-center gap-2.5">
+          <motion.div key="s3" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }} className="glass-card rounded-3xl p-4 sm:p-6 md:p-8">
+            <motion.h2 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="text-base sm:text-lg font-bold mb-5 sm:mb-6 flex flex-wrap items-center gap-2.5">
               <div className="h-8 w-8 rounded-lg bg-violet-500/15 flex items-center justify-center"><Stethoscope className="h-4 w-4 text-violet-500" /></div>
               Select Your Symptoms
               <span className="ml-auto text-xs font-medium text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-full">
                 {symptoms.length} of {SYMPTOMS_LIST.length} selected
               </span>
             </motion.h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2.5">
               {SYMPTOMS_LIST.map((sym, i) => {
                 const isSelected = symptoms.includes(sym);
                 return (
@@ -953,31 +954,31 @@ export default function PredictionPage() {
       </AnimatePresence>
 
       {/* Navigation & Predict */}
-      <motion.div layout className="flex items-center justify-between gap-4">
-        <div className="flex gap-3">
+      <motion.div layout className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex gap-3 w-full sm:w-auto">
           <Button
             onClick={() => setActiveStep(Math.max(0, activeStep - 1))}
             variant="outline"
             disabled={activeStep === 0}
-            className="rounded-xl h-11 px-5 transition-all duration-200 active:scale-95 disabled:opacity-40"
+            className="rounded-xl h-11 px-5 flex-1 sm:flex-initial transition-all duration-200 active:scale-95 disabled:opacity-40"
           >
             ← Back
           </Button>
           {activeStep < 3 && (
             <Button
               onClick={() => setActiveStep(activeStep + 1)}
-              className="rounded-xl h-11 px-5 shadow-md shadow-primary/15 transition-all duration-200 active:scale-95"
+              className="rounded-xl h-11 px-5 flex-1 sm:flex-initial shadow-md shadow-primary/15 transition-all duration-200 active:scale-95"
             >
               Next Step →
             </Button>
           )}
         </div>
         {activeStep === 3 && (
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 300 }}>
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 300 }} className="w-full sm:w-auto">
             <Button
               onClick={handlePredict}
               disabled={!canPredict || isAnalyzing}
-              className="h-12 px-8 rounded-xl font-semibold shadow-lg shadow-primary/25 transition-all duration-200 active:scale-95 disabled:opacity-40"
+              className="w-full sm:w-auto h-12 px-8 rounded-xl font-semibold shadow-lg shadow-primary/25 transition-all duration-200 active:scale-95 disabled:opacity-40"
             >
               {isAnalyzing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Running Prediction...</> : <><Brain className="mr-2 h-5 w-5" /> Run ML Prediction</>}
             </Button>
@@ -988,8 +989,8 @@ export default function PredictionPage() {
       {/* Analyzing Overlay */}
       <AnimatePresence>
         {isAnalyzing && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
-            <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="glass-card rounded-3xl p-10 max-w-sm w-full text-center">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="glass-card rounded-3xl p-6 sm:p-10 max-w-sm w-full text-center">
               <div className="relative w-24 h-24 mx-auto mb-6">
                 <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full animate-pulse" />
                 <div className="relative w-full h-full bg-background rounded-full flex items-center justify-center border-2 border-primary/30">

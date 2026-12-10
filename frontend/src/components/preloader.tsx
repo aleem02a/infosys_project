@@ -8,14 +8,14 @@ export function Preloader() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fast 300ms reveal so it never hangs on slow tunnels
+    // Fast 200ms reveal so it never blocks quick taps on iPhone/mobile
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 300);
+    }, 200);
 
     const handleDismiss = () => setLoading(false);
     window.addEventListener("click", handleDismiss);
-    window.addEventListener("touchstart", handleDismiss);
+    window.addEventListener("touchstart", handleDismiss, { passive: true });
 
     return () => {
       clearTimeout(timer);
@@ -30,8 +30,8 @@ export function Preloader() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background"
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background pt-safe pb-safe pl-safe pr-safe pointer-events-none"
         >
           {/* Animated Brain with Scanning Line and Ripples */}
           <div className="relative flex items-center justify-center">

@@ -11,7 +11,7 @@ const fadeUp = {
 
 export default function CareersPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden dark:bg-background dark:text-foreground pb-20">
+    <div className="relative min-h-[100dvh] overflow-hidden dark:bg-background dark:text-foreground pb-20">
       {/* Ambient Background Glows */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute top-0 left-1/4 h-[400px] w-[600px] rounded-full bg-blue-600/10 blur-[120px]" />
@@ -64,7 +64,7 @@ export default function CareersPage() {
       </section>
 
       <section className="mx-auto max-w-5xl px-6">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-40px" }} variants={fadeUp} custom={0} className="rounded-3xl border border-white/[0.06] bg-gradient-to-b from-white/[0.03] to-transparent p-8 md:p-12 text-center">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.05 }} variants={fadeUp} custom={0} className="rounded-3xl border border-white/[0.06] bg-gradient-to-b from-white/[0.03] to-transparent p-6 sm:p-8 md:p-12 text-center">
           <h2 className="text-2xl font-bold mb-8">Why work with us?</h2>
           <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
             <div className="flex flex-col items-center text-center">
@@ -98,6 +98,6 @@ export default function CareersPage() {
           </div>
         </motion.div>
       </section>
-    </main>
+    </div>
   );
 }
