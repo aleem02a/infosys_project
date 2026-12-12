@@ -118,3 +118,48 @@ export async function executeGroqCascadeCompletion(
     debugError: lastError,
   };
 }
+
+/**
+ * Connects to Groq with streaming enabled across the model cascade and returns the live Response stream.
+ */
+export async function executeGroqCascadeStream(
+  apiKey: string,
+  formattedMessages: any[],
+  config: Partial<ModelCascadeConfig> = {},
+  signal?: AbortSignal
+): Promise<{ response: Response; modelUsed: string; recovered: boolean } | null> {
+  const settings = { ...DEFAULT_CASCADE, ...config };
+  const modelList = [settings.primaryModel, ...settings.fallbackModels];
+
+  for (let i = 0; i < modelList.length; i++) {
+    const currentModel = modelList[i];
+    const isFallback = i > 0;
+
+    try {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        signal,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: currentModel,
+          messages: formattedMessages,
+          temperature: 0.3,
+          max_tokens: 2048,
+          stream: true,
+        }),
+      });
+
+      if (res.ok && res.body) {
+        return { response: res, modelUsed: currentModel, recovered: isFallback };
+      }
+    } catch (error: any) {
+      if (error?.name === "AbortError") throw error;
+      console.warn(`[Auto-Recovery Stream] Failed on ${currentModel}:`, error?.message || error);
+    }
+  }
+
+  return null;
+}

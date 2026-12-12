@@ -3,11 +3,11 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  MessageSquarePlus,
+  Plus,
+  PanelLeft,
   Search,
   Trash2,
   ChevronLeft,
-  ChevronRight,
   Clock,
   MessageCircle,
   Star,
@@ -15,7 +15,6 @@ import {
   MoreHorizontal,
   HelpCircle,
   Brain,
-  Sparkles,
   Pin,
   PinOff,
   Archive,
@@ -29,6 +28,7 @@ import {
   Shield,
   Download,
 } from "lucide-react";
+import { MedAssistGptLogo } from "@/components/chat/medassist-gpt-logo";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface Conversation {
@@ -269,29 +269,26 @@ function ConversationItem({
   return (
     <div className="relative group/item">
       <button
+        type="button"
         onClick={onSelect}
-        className={`w-full text-left px-3 py-3 rounded-xl mb-0.5 transition-all relative ${
+        className={`w-full text-left px-2.5 py-2.5 rounded-[9px] mb-0.5 transition-all duration-150 cursor-pointer touch-manipulation active:scale-[0.99] relative ${
           isActive
-            ? "bg-cyan-500/10 border border-cyan-500/20 shadow-sm"
-            : "hover:bg-white/5 border border-transparent"
+            ? "bg-white/[0.09] border border-white/10 shadow-xs"
+            : "hover:bg-white/[0.05] border border-transparent"
         }`}
       >
-        {/* Active indicator */}
-        {isActive && (
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full bg-cyan-400" />
-        )}
-
-        <div className="flex items-start gap-2.5">
-          <div className={`shrink-0 h-8 w-8 rounded-lg flex items-center justify-center mt-0.5 ${
-            isActive ? "bg-cyan-500/20 text-cyan-400" : "bg-white/5 text-slate-400"
+        <div className="flex items-start gap-2.5 pr-7">
+          <div className={`shrink-0 h-7 w-7 rounded-[7px] flex items-center justify-center mt-0.5 ${
+            isActive ? "bg-primary/20 text-sky-400" : "bg-white/[0.04] text-slate-400"
           }`}>
-            <MessageCircle className="h-4 w-4" />
+            <MessageCircle className="h-3.5 w-3.5" />
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className={`text-xs font-semibold truncate block ${
-                isActive ? "text-cyan-200" : "text-slate-200"
+              {isActive && <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shrink-0" />}
+              <span className={`text-[12.5px] font-medium truncate block ${
+                isActive ? "text-white" : "text-slate-200"
               }`}>
                 {conv.title}
               </span>
@@ -299,31 +296,24 @@ function ConversationItem({
               {conv.archived && <Archive className="h-3 w-3 text-slate-500 shrink-0" />}
             </div>
 
-            <p className="text-[11px] text-slate-500 truncate mt-0.5 leading-relaxed">
-              {conv.preview}
-            </p>
-
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-[10px] text-slate-600 flex items-center gap-1">
-                <Clock className="h-2.5 w-2.5" />
-                {formatRelativeTime(conv.timestamp)}
-              </span>
-              <span className="text-[10px] text-slate-600">
-                {conv.messageCount} msgs
-              </span>
+            <div className="flex items-center gap-2 mt-0.5 text-[10.5px] text-slate-500">
+              <span>{formatRelativeTime(conv.timestamp)}</span>
+              <span>•</span>
+              <span>{conv.messageCount} msgs</span>
             </div>
           </div>
         </div>
       </button>
 
-      {/* Action Buttons (always visible on touch devices, hover on desktop) */}
-      <div className="absolute right-2 top-2 opacity-100 lg:opacity-0 lg:group-hover/item:opacity-100 transition-opacity flex items-center gap-0.5">
+      {/* Action Buttons */}
+      <div className="absolute right-1.5 top-1/2 -translate-y-1/2 opacity-100 lg:opacity-0 lg:group-hover/item:opacity-100 transition-opacity flex items-center">
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             setContextMenuId(contextMenuId === conv.id ? null : conv.id);
           }}
-          className="p-2 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-all"
+          className="p-2 rounded-[7px] text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer touch-manipulation"
           title="More options"
         >
           <MoreHorizontal className="h-4 w-4" />
@@ -334,10 +324,12 @@ function ConversationItem({
       <AnimatePresence>
         {contextMenuId === conv.id && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: -5 }}
+            data-context-menu
+            initial={{ opacity: 0, scale: 0.94, y: -4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: -5 }}
-            className="absolute right-2 top-10 z-50 w-48 bg-[#0f1a2e] border border-white/10 rounded-xl shadow-2xl overflow-hidden"
+            exit={{ opacity: 0, scale: 0.94, y: -4 }}
+            transition={{ duration: 0.14 }}
+            className="absolute right-2 top-10 z-50 w-48 bg-[#111827] border border-white/10 rounded-[10px] shadow-2xl overflow-hidden py-1"
           >
             <button
               onClick={(e) => { e.stopPropagation(); onToggleStar(); setContextMenuId(null); }}
@@ -410,12 +402,16 @@ export function ChatSidebar({
   const [showArchived, setShowArchived] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
 
-  // Close context menu on click outside
+  // Close context menu smoothly on tap/click outside
   useEffect(() => {
-    const handleClick = () => setContextMenuId(null);
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement;
+      if (target?.closest?.("[data-context-menu]")) return;
+      setContextMenuId(null);
+    };
     if (contextMenuId) {
-      document.addEventListener("click", handleClick);
-      return () => document.removeEventListener("click", handleClick);
+      document.addEventListener("pointerdown", handlePointerDown);
+      return () => document.removeEventListener("pointerdown", handlePointerDown);
     }
   }, [contextMenuId]);
 
@@ -437,23 +433,6 @@ export function ChatSidebar({
 
   return (
     <>
-      {/* ── Collapsed Toggle Button (desktop only; mobile uses header History button) ── */}
-      <AnimatePresence>
-        {!isOpen && (
-          <motion.button
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.2 }}
-            onClick={onToggle}
-            className="hidden lg:flex fixed left-0 top-1/2 -translate-y-1/2 z-40 bg-card/80 backdrop-blur-md border border-border/30 rounded-r-xl p-2.5 text-muted-foreground hover:text-foreground hover:bg-card transition-all shadow-lg group"
-            title="Open sidebar"
-          >
-            <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
-          </motion.button>
-        )}
-      </AnimatePresence>
-
       {/* ── Mobile Backdrop ── */}
       <AnimatePresence>
         {isOpen && (
@@ -461,77 +440,89 @@ export function ChatSidebar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden touch-manipulation"
             onClick={onToggle}
           />
         )}
       </AnimatePresence>
 
-      {/* ── Sidebar Panel ── */}
+      {/* ── Sidebar Panel (Antigravity / Vertical View) ── */}
       <AnimatePresence>
         {isOpen && (
           <motion.aside
-            initial={{ x: -320, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: -320, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="fixed left-0 top-0 bottom-0 z-50 w-[min(85vw,300px)] flex flex-col bg-gradient-to-b from-[#0a0f1c] via-[#0d1424] to-[#0a0f1c] border-r border-white/5 shadow-2xl pt-safe pb-safe pl-safe"
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed left-0 top-0 bottom-0 z-50 w-[min(85vw,290px)] flex flex-col bg-[#0d1117] border-r border-white/[0.08] shadow-2xl pt-safe pb-safe pl-safe will-change-transform"
           >
-            {/* ── Sidebar Header ── */}
-            <div className="flex items-center justify-between px-4 py-5 border-b border-white/5 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-                  <Brain className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-bold text-white">MedAssist AI</h2>
-                  <p className="text-[10px] text-slate-400 font-medium">
-                    {showArchived ? "Archived Chats" : "Chat History"}
-                  </p>
-                </div>
+            {/* ── Top Utility Icons Row (matching Image 3) ── */}
+            <div className="flex items-center justify-between px-3.5 py-3 border-b border-white/[0.06] shrink-0">
+              <div className="flex items-center gap-2">
+                <MedAssistGptLogo size="md" />
+                <span className="text-[13px] font-semibold text-slate-100">MedAssist GPT</span>
               </div>
               <button
                 onClick={onToggle}
-                className="text-slate-400 hover:text-white hover:bg-white/10 p-1.5 rounded-lg transition-all"
+                className="text-slate-400 hover:text-white hover:bg-white/10 p-1.5 rounded-lg transition-colors"
                 title="Close sidebar"
+                aria-label="Close sidebar"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <PanelLeft className="h-4 w-4" />
               </button>
             </div>
 
-            {/* ── New Conversation Button ── */}
-            {!showArchived && (
-              <div className="px-3 pt-4 pb-2 shrink-0">
+            {/* ── Vertical Primary Actions (+ New Conversation, Archived, Help) ── */}
+            <div className="px-2.5 pt-3 pb-2 space-y-1 shrink-0">
+              {!showArchived ? (
                 <button
                   onClick={onNewConversation}
-                  className="w-full flex items-center gap-2.5 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-600/20 via-blue-600/20 to-indigo-600/20 border border-cyan-500/20 text-sm font-semibold text-cyan-300 hover:from-cyan-600/30 hover:via-blue-600/30 hover:to-indigo-600/30 hover:border-cyan-500/40 transition-all hover:shadow-lg hover:shadow-cyan-500/10 active:scale-[0.98] group"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-[13px] font-medium text-slate-100 transition-all active:scale-[0.99]"
                 >
-                  <div className="h-7 w-7 rounded-lg bg-cyan-500/20 flex items-center justify-center group-hover:bg-cyan-500/30 transition-colors">
-                    <MessageSquarePlus className="h-4 w-4 text-cyan-400" />
-                  </div>
-                  New Conversation
-                  <Sparkles className="h-3.5 w-3.5 ml-auto text-cyan-500/50 group-hover:text-cyan-400 transition-colors" />
+                  <Plus className="h-4 w-4 text-slate-300 shrink-0" />
+                  <span>New Conversation</span>
                 </button>
-              </div>
-            )}
-
-            {/* ── Back from Archive button ── */}
-            {showArchived && (
-              <div className="px-3 pt-4 pb-2 shrink-0">
+              ) : (
                 <button
                   onClick={() => setShowArchived(false)}
-                  className="w-full flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm font-semibold text-slate-300 hover:bg-white/10 transition-all active:scale-[0.98]"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-[13px] font-medium text-slate-200 transition-all"
                 >
-                  <ChevronLeft className="h-4 w-4 text-slate-400" />
-                  Back to Conversations
+                  <ChevronLeft className="h-4 w-4 text-slate-400 shrink-0" />
+                  <span>Back to Chats</span>
                 </button>
-              </div>
-            )}
+              )}
+
+              <button
+                onClick={() => setShowArchived(!showArchived)}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors ${
+                  showArchived
+                    ? "bg-white/[0.08] text-white font-medium"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                }`}
+              >
+                <Archive className="h-4 w-4 text-slate-400 shrink-0" />
+                <span>Archived Chats</span>
+                {archivedConvs.length > 0 && (
+                  <span className="ml-auto text-[10px] bg-white/10 px-1.5 py-0.5 rounded-md text-slate-400">
+                    {archivedConvs.length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                onClick={() => setShowHelp(true)}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-slate-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+              >
+                <HelpCircle className="h-4 w-4 text-slate-400 shrink-0" />
+                <span>Help & FAQ</span>
+              </button>
+            </div>
 
             {/* ── Search Bar ── */}
-            <div className="px-3 pb-3 shrink-0">
+            <div className="px-2.5 pb-2 shrink-0">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
                 <input
                   type="text"
                   enterKeyHint="search"
@@ -540,36 +531,31 @@ export function ChatSidebar({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={showArchived ? "Search archived..." : "Search conversations..."}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/5 border border-white/5 text-base md:text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 focus:border-cyan-500/30 transition-all"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.07] text-base md:text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/20 transition-colors"
                 />
               </div>
             </div>
 
             {/* ── Conversation List ── */}
-            <div className="flex-1 overflow-y-auto scroll-ios px-2 pb-4 custom-scrollbar min-h-0">
+            <div className="flex-1 overflow-y-auto scroll-ios px-2 pb-4 custom-scrollbar min-h-0 border-t border-white/[0.05] pt-2">
               {grouped.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-12 text-center px-4">
-                  <div className="h-14 w-14 rounded-2xl bg-white/5 flex items-center justify-center mb-4">
+                <div className="flex flex-col items-center justify-center py-10 text-center px-4">
+                  <div className="h-11 w-11 rounded-xl bg-white/[0.04] flex items-center justify-center mb-3">
                     {showArchived ? (
-                      <Archive className="h-7 w-7 text-slate-500" />
+                      <Archive className="h-5 w-5 text-slate-500" />
                     ) : (
-                      <MessageCircle className="h-7 w-7 text-slate-500" />
+                      <MessageCircle className="h-5 w-5 text-slate-500" />
                     )}
                   </div>
-                  <p className="text-sm font-medium text-slate-400 mb-1">
+                  <p className="text-xs font-medium text-slate-400 mb-1">
                     {showArchived ? "No archived chats" : "No conversations yet"}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {showArchived
-                      ? "Archive conversations from the context menu to see them here"
-                      : "Start a new conversation to get help from MedAssist AI"}
                   </p>
                 </div>
               )}
 
               {grouped.map((group) => (
-                <div key={group.label} className="mb-3">
-                  <div className="px-2 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                <div key={group.label} className="mb-2.5">
+                  <div className="px-2 py-1.5 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                     {group.label}
                   </div>
 
@@ -590,33 +576,6 @@ export function ChatSidebar({
                   ))}
                 </div>
               ))}
-            </div>
-
-            {/* ── Sidebar Footer ── */}
-            <div className="border-t border-white/5 px-3 py-3 space-y-1 shrink-0">
-              <button
-                onClick={() => setShowArchived(!showArchived)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all ${
-                  showArchived
-                    ? "text-cyan-300 bg-cyan-500/10 font-medium"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
-                }`}
-              >
-                <Archive className="h-3.5 w-3.5" />
-                Archived Chats
-                {archivedConvs.length > 0 && (
-                  <span className="ml-auto text-[10px] bg-white/10 px-1.5 py-0.5 rounded-full text-slate-400 font-medium">
-                    {archivedConvs.length}
-                  </span>
-                )}
-              </button>
-              <button
-                onClick={() => setShowHelp(true)}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/5 transition-all"
-              >
-                <HelpCircle className="h-3.5 w-3.5" />
-                Help & FAQ
-              </button>
             </div>
           </motion.aside>
         )}

@@ -1,42 +1,40 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import {
-  Brain,
   Send,
-  Sparkles,
-  Bot,
-  User,
   Mic,
-  Paperclip,
-  RotateCcw,
-  Shield,
   Loader2,
   Volume2,
   VolumeX,
   Copy,
   Check,
-  ChevronDown,
-  ChevronUp,
-  Activity,
   FileText,
   FolderUp,
   Image as ImageIcon,
   X,
-  Radio,
   Plus,
-  Zap,
   ArrowUpRight,
-  Menu,
-  Download,
+  ArrowDown,
+  PanelLeft,
+  Square,
+  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormattedMarkdown } from "@/components/chat/markdown-renderer";
 import { SearchSuggestionsPopup } from "@/components/chat/search-suggestions-popup";
 import { ChatSidebar, Conversation } from "@/components/chat/chat-sidebar";
+import { MedAssistGptLogo } from "@/components/chat/medassist-gpt-logo";
+import { ChatLanguageMode, detectConversationLanguage } from "@/lib/chat-language";
 import { generateChatPDF } from "@/lib/pdf-generator";
 import { PdfDocumentCard } from "@/components/chat/pdf-document-card";
+import {
+  LiveThinkingBubble,
+  CompletedThoughtAccordion,
+  buildDynamicThinkingSteps,
+  ThinkingStep,
+} from "@/components/chat/thinking-indicator";
 
 interface Message {
   id: string;
@@ -44,6 +42,8 @@ interface Message {
   content: string;
   isStreaming?: boolean;
   reasoning?: string;
+  thinkingSteps?: ThinkingStep[];
+  thinkingDurationMs?: number;
   showPdfCard?: boolean;
   attachments?: AttachedItem[];
   meta?: {
@@ -61,102 +61,52 @@ interface AttachedItem {
   fileCount?: number;
 }
 
-const suggestedPrompts = [
-  { icon: "🩺", text: "Analyze Symptoms", desc: "AI Clinical Triage & Guidance", tag: "Triage" },
-  { icon: "💊", text: "Drug Interactions", desc: "Medication Conflict Check", tag: "Rx Check" },
-  { icon: "📋", text: "Lab Report Summary", desc: "Interpret Blood & CBC Results", tag: "Labs" },
-  { icon: "🧬", text: "Disease Risk AI", desc: "Predictive Risk Assessment", tag: "Predict" },
-  { icon: "🧠", text: "Past History Recall", desc: "Cross-Examine Patient Consultations", tag: "Memory" },
-  { icon: "📄", text: "Generate PDF Report", desc: "Export Clinical Document", tag: "PDF" },
-];
-
-const initialMessage: Message = {
-  id: "init-1",
-  role: "bot",
-  content:
-    "Hello! I'm **MedAssist AI**, your intelligent medical companion. I can help you analyze symptoms, interpret lab reports, check drug interactions, and review medical documents.\n\n*How can I assist your health query today?*",
-  meta: {
-    modelUsed: "GPT-OSS 120B",
-    latencyMs: 110,
-  },
-};
-
 /**
- * Contextual Follow-Up Suggestions Generator (Minimal & Punchy)
+ * Contextual Follow-Up Suggestions (concise 3 pills for latest AI response only)
  */
-function getFollowUpQueries(content: string): string[] {
+function getFollowUpQueries(content: string, lang: ChatLanguageMode = "en"): string[] {
   const text = content.toLowerCase();
 
-  if (text.includes("symptom") || text.includes("headache") || text.includes("fever") || text.includes("pain") || text.includes("cough")) {
-    return [
-      "Emergency Warning Signs",
-      "Home Care & Remedies",
-      "Expected Recovery Timeline",
-    ];
-  }
-
-  if (text.includes("drug") || text.includes("medication") || text.includes("prescription") || text.includes("side effect")) {
-    return [
-      "Food & Dietary Conflicts",
-      "Missed Dose Guidelines",
-      "Side Effects Watchlist",
-    ];
-  }
-
-  if (text.includes("blood") || text.includes("pressure") || text.includes("diabetes") || text.includes("heart") || text.includes("cholesterol")) {
-    return [
-      "Recommended Diet Changes",
-      "Follow-up Lab Schedule",
-      "Daily Health Metric Tracking",
-    ];
-  }
-
-  return [
-    "Preventive Health Steps",
-    "Specialist Consult Guidance",
-    "Key Questions for Doctor",
-  ];
-}
-
-/**
- * Animated Streaming Typewriter Component for ChatGPT-like text flow
- */
-function StreamingText({ content, onComplete }: { content: string; onComplete?: () => void }) {
-  const [displayedText, setDisplayedText] = useState("");
-  const safeContent = content || "";
-
-  useEffect(() => {
-    if (!safeContent) {
-      if (onComplete) onComplete();
-      return;
+  if (lang === "en-hi") {
+    if (/\b(cbc|hemoglobin|hematocrit|mcv|wbc|platelet|cholesterol|lipid|glucose|a1c|thyroid|creatinine|lab|report|jaanch)\b/.test(text)) {
+      return ["Diet mein kya khaye?", "Next lab test kab karaye?", "PDF report banao"];
     }
-    let index = 0;
-    const words = safeContent.split(" ");
-    
-    const interval = setInterval(() => {
-      if (index < words.length) {
-        // Stream 2-3 words per tick for ultra-fast response speed
-        const nextChunk = words.slice(index, index + 3).join(" ");
-        setDisplayedText((prev) => (index === 0 ? nextChunk : `${prev} ${nextChunk}`));
-        index += 3;
-      } else {
-        setDisplayedText(safeContent);
-        clearInterval(interval);
-        if (onComplete) onComplete();
-      }
-    }, 8);
+    if (/\b(drug|medication|ibuprofen|acetaminophen|paracetamol|dose|dosage|interaction|side effect|dawai|dawa|tablet|goli)\b/.test(text)) {
+      return ["Khane ke saath leni hai?", "Side effects kya ho sakte hain?", "PDF report banao"];
+    }
+    return ["Emergency warning signs kya hain?", "Ghar par kya care karein?", "Doctor ko kab dikhaye?"];
+  }
 
-    return () => clearInterval(interval);
-  }, [safeContent, onComplete]);
+  if (lang === "en-te") {
+    if (/\b(cbc|hemoglobin|hematocrit|mcv|wbc|platelet|cholesterol|lipid|glucose|a1c|thyroid|creatinine|lab|report|test)\b/.test(text)) {
+      return ["Food & diet em tisukovali?", "Next lab test eppudu cheyinchali?", "PDF report cheyi"];
+    }
+    if (/\b(drug|medication|ibuprofen|acetaminophen|paracetamol|dose|dosage|interaction|side effect|mandu|mandulu|tablet)\b/.test(text)) {
+      return ["Food tarvata vesukovala?", "Side effects em untayi?", "PDF report cheyi"];
+    }
+    return ["Emergency warning signs enti?", "Intlo care ela tisukovali?", "Doctor ni eppudu kalavali?"];
+  }
 
-  return <FormattedMarkdown content={displayedText} />;
+  if (/\b(cbc|hemoglobin|hematocrit|mcv|wbc|platelet|cholesterol|lipid|glucose|a1c|thyroid|creatinine|lab)\b/.test(text)) {
+    return ["Recommended Diet", "Follow-up Lab Timing", "Key Questions for Doctor"];
+  }
+  if (/\b(drug|medication|ibuprofen|acetaminophen|paracetamol|dose|dosage|interaction|contraindication|side effect)\b/.test(text)) {
+    return ["Food & Drug Conflicts", "Missed Dose Guide", "Side Effects Watchlist"];
+  }
+  if (/\b(symptom|headache|fever|pain|cough|nausea|fatigue|dizzy|rash)\b/.test(text)) {
+    return ["Emergency Warning Signs", "Home Care & Remedies", "Recovery Timeline"];
+  }
+  return ["Preventive Steps", "When to See a Doctor", "Key Questions for Doctor"];
 }
 
 export default function ChatPage() {
-  const [messages, setMessages] = useState<Message[]>([initialMessage]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  
+  const [isUploading, setIsUploading] = useState(false);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const [statusNotice, setStatusNotice] = useState<{ type: "info" | "error"; text: string } | null>(null);
+
   // Attachments State
   const [attachments, setAttachments] = useState<AttachedItem[]>([]);
   const [showUploadMenu, setShowUploadMenu] = useState(false);
@@ -165,69 +115,95 @@ export default function ChatPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [expandedReasoningId, setExpandedReasoningId] = useState<string | null>(null);
+  const [activeThinkingSteps, setActiveThinkingSteps] = useState<ThinkingStep[]>([]);
 
-  // ── Sidebar & Conversation History State ──
+  // Sidebar & Conversation History State
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
 
-  // Refs to always have the latest values (avoids stale closures in callbacks)
+  // Refs to avoid stale closures
   const messagesRef = useRef<Message[]>(messages);
   const activeConvIdRef = useRef<string | null>(activeConversationId);
+  const isNearBottomRef = useRef(true);
+  const recognitionRef = useRef<any>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { activeConvIdRef.current = activeConversationId; }, [activeConversationId]);
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const uploadMenuRef = useRef<HTMLDivElement>(null);
 
-  // ── Helper: Save messages for a conversation to localStorage & Server Database ──
+  const showNotice = useCallback((type: "info" | "error", text: string) => {
+    setStatusNotice({ type, text });
+  }, []);
+
+  useEffect(() => {
+    if (!statusNotice) return;
+    const timer = setTimeout(() => setStatusNotice(null), 4000);
+    return () => clearTimeout(timer);
+  }, [statusNotice]);
+
+  useEffect(() => {
+    return () => {
+      try { recognitionRef.current?.stop(); } catch { /* ignore */ }
+      abortControllerRef.current?.abort();
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  // Save conversation messages cleanly (always with isStreaming: false)
   const saveMessagesToStorage = useCallback(async (convId: string, msgs: Message[]) => {
+    const cleanMsgs = msgs.map((m) => ({ ...m, isStreaming: false }));
     try {
-      localStorage.setItem(`medassist-msgs-${convId}`, JSON.stringify(msgs));
-      // Sync to Server Database API
+      localStorage.setItem(`medassist-msgs-${convId}`, JSON.stringify(cleanMsgs));
       await fetch("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "save_messages", id: convId, messages: msgs }),
+        body: JSON.stringify({ action: "save_messages", id: convId, messages: cleanMsgs }),
       });
     } catch { /* ignore */ }
   }, []);
 
-  // ── Helper: Load messages for a conversation ──
   const loadMessagesFromStorage = useCallback(async (convId: string): Promise<Message[] | null> => {
     try {
-      // First try fetching from Server Database API (public/data/messages.json)
       const res = await fetch(`/api/conversations?id=${encodeURIComponent(convId)}`);
       if (res.ok) {
         const data = await res.json();
-        if (data.success && data.messages && data.messages.length > 0) {
-          return data.messages;
+        if (data.success && Array.isArray(data.messages) && data.messages.length > 0) {
+          return data.messages
+            .filter((m: Message) => m.id !== "init-1")
+            .map((m: Message) => ({ ...m, isStreaming: false }));
         }
       }
     } catch { /* fallback */ }
 
-    // Fallback to localStorage
     try {
       const stored = localStorage.getItem(`medassist-msgs-${convId}`);
-      if (stored) return JSON.parse(stored);
+      if (stored) {
+        return JSON.parse(stored)
+          .filter((m: Message) => m.id !== "init-1")
+          .map((m: Message) => ({ ...m, isStreaming: false }));
+      }
     } catch { /* ignore */ }
     return null;
   }, []);
 
-  // ── Helper: Save current conversation ──
   const saveCurrentConversation = useCallback(() => {
     const currentId = activeConvIdRef.current;
     const currentMsgs = messagesRef.current;
-    if (currentId && currentMsgs.length > 1) {
+    if (currentId && currentMsgs.length > 0 && !currentMsgs.some((m) => m.isStreaming)) {
       saveMessagesToStorage(currentId, currentMsgs);
     }
   }, [saveMessagesToStorage]);
 
-  // ── Load conversations list from Server Database API (/api/conversations) & localStorage on mount ──
+  // Load conversations list on mount
   useEffect(() => {
     async function initConversations() {
       let serverConvs: Conversation[] = [];
@@ -247,13 +223,11 @@ export default function ChatPage() {
         console.error("Failed to fetch server conversations:", err);
       }
 
-      // Merge with localStorage items
       let localConvs: Conversation[] = [];
       try {
         const stored = localStorage.getItem("medassist-conversations");
         if (stored) {
-          const parsed = JSON.parse(stored);
-          localConvs = parsed.map((c: any) => ({
+          localConvs = JSON.parse(stored).map((c: any) => ({
             ...c,
             archived: c.archived ?? false,
             timestamp: new Date(c.timestamp),
@@ -261,7 +235,6 @@ export default function ChatPage() {
         }
       } catch { /* ignore */ }
 
-      // Deduplicate server & local conversations
       const combinedMap = new Map<string, Conversation>();
       serverConvs.forEach((c) => combinedMap.set(c.id, c));
       localConvs.forEach((c) => {
@@ -277,16 +250,16 @@ export default function ChatPage() {
     initConversations();
   }, []);
 
-  // ── Save conversations list to localStorage whenever they change ──
   useEffect(() => {
     if (conversations.length > 0) {
       localStorage.setItem("medassist-conversations", JSON.stringify(conversations));
     }
   }, [conversations]);
 
-  // ── Auto-save current conversation when messages change ──
+  // Auto-save conversation ONLY once active streaming completes
   useEffect(() => {
-    if (messages.length <= 1) return;
+    if (messages.length === 0) return;
+    if (messages.some((m) => m.isStreaming)) return;
 
     const userMessages = messages.filter((m) => m.role === "user");
     if (userMessages.length === 0) return;
@@ -297,9 +270,7 @@ export default function ChatPage() {
     const preview = lastMsg.content.length > 80 ? lastMsg.content.substring(0, 80) + "..." : lastMsg.content;
 
     if (activeConversationId) {
-      // Save messages to localStorage and Database API
       saveMessagesToStorage(activeConversationId, messages);
-      // Update conversation metadata
       setConversations((prev) =>
         prev.map((c) =>
           c.id === activeConversationId
@@ -308,7 +279,6 @@ export default function ChatPage() {
         )
       );
     } else {
-      // Create new conversation entry
       const newId = `conv-${Date.now()}`;
       setActiveConversationId(newId);
       const newConv: Conversation = {
@@ -321,10 +291,9 @@ export default function ChatPage() {
         pinned: false,
         archived: false,
       };
-      
+
       saveMessagesToStorage(newId, messages);
-      
-      // Post new conversation to database API
+
       fetch("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -335,51 +304,54 @@ export default function ChatPage() {
     }
   }, [messages, activeConversationId, saveMessagesToStorage]);
 
-  // ── Sidebar Handlers ──
+  // Sidebar Handlers
   const handleNewConversation = useCallback(() => {
     saveCurrentConversation();
+    abortControllerRef.current?.abort();
+    try { recognitionRef.current?.stop(); } catch { /* ignore */ }
+    setIsRecording(false);
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
     setSpeakingMessageId(null);
-    setMessages([initialMessage]);
+    setMessages([]);
     setInput("");
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
     setAttachments([]);
     setIsLoading(false);
+    setIsUploading(false);
+    setActiveThinkingSteps([]);
     setActiveConversationId(null);
     setSidebarOpen(false);
+    isNearBottomRef.current = true;
+    setShowScrollToBottom(false);
   }, [saveCurrentConversation]);
 
   const handleSelectConversation = useCallback(async (id: string) => {
     saveCurrentConversation();
-    // Fetch/load messages for selected conversation
+    abortControllerRef.current?.abort();
     const loadedMsgs = await loadMessagesFromStorage(id);
-    if (loadedMsgs && loadedMsgs.length > 0) {
-      setMessages(loadedMsgs);
-    } else {
-      setMessages([initialMessage]);
-    }
+    setMessages(loadedMsgs && loadedMsgs.length > 0 ? loadedMsgs : []);
     setActiveConversationId(id);
     setInput("");
     setAttachments([]);
     setIsLoading(false);
     setSpeakingMessageId(null);
     setSidebarOpen(false);
+    isNearBottomRef.current = true;
   }, [saveCurrentConversation, loadMessagesFromStorage]);
 
   const handleDeleteConversation = useCallback((id: string) => {
     setConversations((prev) => prev.filter((c) => c.id !== id));
-    // Clean up stored messages in localStorage & database API
     try { localStorage.removeItem(`medassist-msgs-${id}`); } catch { /* ignore */ }
     fetch(`/api/conversations?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
 
     if (activeConversationId === id) {
       setActiveConversationId(null);
-      setMessages([initialMessage]);
+      setMessages([]);
     }
   }, [activeConversationId]);
 
-  // ── PDF Export Handler ──
   const handleExportPDF = useCallback(async (convId?: string) => {
     let msgsToExport = messagesRef.current;
     let exportTitle = "MedAssist_AI_Clinical_Summary";
@@ -390,9 +362,7 @@ export default function ChatPage() {
       if (targetConv) exportTitle = targetConv.title;
 
       const loaded = await loadMessagesFromStorage(targetId);
-      if (loaded && loaded.length > 0) {
-        msgsToExport = loaded;
-      }
+      if (loaded && loaded.length > 0) msgsToExport = loaded;
     }
 
     generateChatPDF(exportTitle, msgsToExport);
@@ -447,42 +417,83 @@ export default function ChatPage() {
         return c;
       })
     );
-    // If archiving the active conversation, switch to new chat
     if (activeConversationId === id) {
       setActiveConversationId(null);
-      setMessages([initialMessage]);
+      setMessages([]);
     }
   }, [activeConversationId]);
 
-  // Auto-scroll to bottom smoothly
-  const scrollToBottom = () => {
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTo({
-        top: chatContainerRef.current.scrollHeight,
-        behavior: "smooth",
+  // Smooth smart auto-scroll
+  const scrollToBottom = useCallback((force = false, instant = false) => {
+    const el = chatContainerRef.current;
+    if (!el) return;
+    if (force || isNearBottomRef.current) {
+      requestAnimationFrame(() => {
+        el.scrollTo({
+          top: el.scrollHeight,
+          behavior: instant ? "auto" : "smooth",
+        });
       });
     }
-  };
+  }, []);
+
+  const handleChatScroll = useCallback(() => {
+    const el = chatContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const near = distanceFromBottom < 96;
+    isNearBottomRef.current = near;
+    setShowScrollToBottom(!near);
+  }, []);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, isLoading]);
+    scrollToBottom(false, true);
+  }, [messages.length, isLoading, scrollToBottom]);
 
-  // Click outside to close upload menu
+  // Close upload menu when tapping/clicking outside
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (uploadMenuRef.current && !uploadMenuRef.current.contains(event.target as Node)) {
+    const handleClickOutside = (event: PointerEvent) => {
+      const target = event.target as HTMLElement;
+      if (target?.closest?.("[data-upload-toggle]")) return;
+      if (uploadMenuRef.current && !uploadMenuRef.current.contains(target)) {
         setShowUploadMenu(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
+    return () => document.removeEventListener("pointerdown", handleClickOutside);
   }, []);
 
-  // Send message handler
+  // Dismiss open popovers, drawer, or status banners cleanly with Escape
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (showUploadMenu) {
+        setShowUploadMenu(false);
+        return;
+      }
+      if (sidebarOpen) {
+        setSidebarOpen(false);
+        return;
+      }
+      if (statusNotice) {
+        setStatusNotice(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showUploadMenu, sidebarOpen, statusNotice]);
+
+  const handleStopGeneration = useCallback(() => {
+    abortControllerRef.current?.abort();
+    setIsLoading(false);
+    setActiveThinkingSteps([]);
+    setMessages((prev) => prev.map((m) => (m.isStreaming ? { ...m, isStreaming: false } : m)));
+  }, []);
+
+  // Fast Real-Time Streaming Send Handler
   const handleSend = async (textToSend: string = input) => {
     const trimmed = textToSend.trim();
-    if (!trimmed && attachments.length === 0) return;
+    if ((!trimmed && attachments.length === 0) || isLoading || isUploading) return;
 
     let finalPromptText = trimmed;
     if (attachments.length > 0) {
@@ -493,8 +504,6 @@ export default function ChatPage() {
       finalPromptText = `[USER ATTACHMENTS INGESTED]\n\n${attachmentsContext}\n\n---\nUser Query: ${trimmed || "Please analyze the attached files/folder/images and provide key medical insights."}`;
     }
 
-    const userMessageId = `usr-${Date.now()}`;
-    
     let userDisplayContent = trimmed;
     if (attachments.length > 0) {
       const attNames = attachments.map((a) => `\`${a.name}\``).join(", ");
@@ -502,94 +511,279 @@ export default function ChatPage() {
     }
 
     const userMsg: Message = {
-      id: userMessageId,
+      id: `usr-${Date.now()}`,
       role: "user",
       content: userDisplayContent,
       attachments: attachments.length > 0 ? [...attachments] : undefined,
     };
 
+    const currentHistory = messagesRef.current;
+    const dynamicSteps = buildDynamicThinkingSteps(trimmed, attachments.length);
+    setActiveThinkingSteps(dynamicSteps);
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
     setAttachments([]);
     setShowUploadMenu(false);
     setIsLoading(true);
+    isNearBottomRef.current = true;
+    setShowScrollToBottom(false);
 
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [...messages, { role: "user", content: finalPromptText }],
-          enableReasoning: true,
-        }),
-      });
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const reqStart = typeof performance !== "undefined" ? performance.now() : Date.now();
 
-      if (!response.ok) {
-        throw new Error("Failed to communicate with LLM API");
-      }
+    const isPdfRequested =
+      /\b(pdf|report)\b.*\b(generate|create|make|convert|export|download|get|give|view|show|print|turn|banao|bana|de|do|cheyi|chey|ivvu|ichey)\b|\b(generate|create|make|convert|export|download|get|give|view|show|print|turn|into)\b.*\b(pdf|report)\b|^\s*pdf\s*$/i.test(
+        trimmed
+      );
+    const isImageRequested = /\b(generate|show|draw|display|give|create|view|see|visualize|picture|diagram|image|illustration|photo|scan|x-ray|anatomy)\b.*\b(image|diagram|picture|illustration|photo|visual|scan|x-ray|anatomy|graphic|sketch)\b|\b(image of|diagram of|picture of|illustration of|visual of|draw |show me |display )\b/i.test(trimmed);
 
-      const data = await response.json();
-      const botMessageId = `bot-${Date.now()}`;
-      
-      // Strictly detect if the user's prompt specifically requests a PDF document or export
-      const isPdfRequested = /\b(generate|create|make|download|export|get|give|view|show|print)\b.*\b(pdf|report|document)\b|\b(pdf)\b/i.test(trimmed);
+    const detectedLang = detectConversationLanguage([...currentHistory, { role: "user", content: trimmed }]);
 
-      // Strictly detect if the user's prompt requests an image, diagram, anatomy, or visual illustration
-      const isImageRequested = /\b(generate|show|draw|display|give|create|view|see|visualize|picture|diagram|image|illustration|photo|scan|x-ray|anatomy)\b.*\b(image|diagram|picture|illustration|photo|visual|scan|x-ray|anatomy|graphic|sketch)\b|\b(image of|diagram of|picture of|illustration of|visual of|draw |show me |display )\b/i.test(trimmed);
-
-      let rawContent = data.message || data.reply || "No response received.";
-
-      // Override LLM refusal message if LLM claims it cannot generate PDFs
-      if (isPdfRequested) {
-        if (/not capable|cannot generate|unable to generate|don't have the ability|can't create pdf/i.test(rawContent)) {
-          rawContent = "📄 **Clinical PDF Report Ready**: I have compiled an official PDF document summary of our consultation. You can preview or download your report using the interactive PDF card below.";
+    const finalizeAssistantContent = (raw: string) => {
+      let finalized = raw || "No response received.";
+      const normalized = finalized.replace(/[’‘]/g, "'");
+      if (
+        isPdfRequested &&
+        /(not capable|cannot|can't|can not|unable to|not able to|don't have the ability|no way to)\s+(?:\w+\s+){0,4}(create|make|generate|export|produce|convert)\s+(?:\w+\s+){0,3}pdf|turn\s+.{1,45}\s+into\s+a\s+pdf\s+yourself|here's a quick step-by-step guide/i.test(
+          normalized
+        )
+      ) {
+        if (detectedLang === "en-hi") {
+          finalized =
+            "📄 **Clinical PDF Report Taiyaar Hai**: Aapki conversation ka official PDF summary neeche generate ho chuka hai — **Download PDF** ya **View PDF** par click karein.";
+        } else if (detectedLang === "en-te") {
+          finalized =
+            "📄 **Clinical PDF Report Ready Undi**: Mee conversation summary PDF kindha generate ayyindi — **Download PDF** leda **View PDF** paina click cheyandi.";
+        } else {
+          finalized =
+            "📄 **Clinical PDF Report Ready**: Your consultation summary has been compiled into a downloadable PDF below — click **Download PDF** or **View PDF**.";
         }
       }
-
-      // Ensure Medical Image Card is ALWAYS injected when requested, even on new chats
-      const hasImageTag = /!?\[.*?\]\((\/api\/generate-medical-image|https?:)/i.test(rawContent) || rawContent.includes("/api/generate-medical-image");
+      const hasImageTag = /!?\[.*?\]\((\/api\/generate-medical-image|https?:)/i.test(finalized) || finalized.includes("/api/generate-medical-image");
       if (isImageRequested && !hasImageTag) {
         let topic = trimmed
           .replace(/\b(please|can you|could you|generate|show|draw|display|give|create|view|see|visualize|picture|diagram|image|illustration|photo|scan|x-ray|anatomy|graphic|of|me|a|an|the)\b/gi, " ")
           .replace(/\s+/g, " ")
           .trim();
         if (!topic || topic.length < 2) topic = "medical condition";
+        finalized = `${finalized}\n\n![Medical Illustration: ${topic}](/api/generate-medical-image?prompt=${encodeURIComponent(topic)})`;
+      }
+      return finalized;
+    };
 
-        rawContent = `${rawContent}\n\n![Medical Illustration: ${topic}](/api/generate-medical-image?prompt=${encodeURIComponent(topic)})`;
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          messages: [...currentHistory, { role: "user", content: finalPromptText }],
+          stream: true,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Chat API error (${response.status})`);
       }
 
-      const botMsg: Message = {
-        id: botMessageId,
-        role: "bot",
-        content: rawContent,
-        isStreaming: true,
-        reasoning: data.reasoning || undefined,
-        showPdfCard: isPdfRequested,
-        meta: data.meta,
-      };
+      const contentType = response.headers.get("content-type") || "";
+      const botMessageId = `bot-${Date.now()}`;
 
-      setMessages((prev) => [...prev, botMsg]);
+      // Fast real-time SSE streaming
+      if (contentType.includes("text/event-stream") && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let streamedContent = "";
+        let streamedReasoning = "";
+        let botInserted = false;
+        let thoughtDurationMs = 0;
+        let modelUsed = "openai/gpt-oss-20b";
+        let recovered = false;
+        let rafId: number | null = null;
+        let needsUiFlush = false;
 
-      if (data.reasoning) {
-        setExpandedReasoningId(botMessageId);
+        const flushStreamedUi = () => {
+          rafId = null;
+          if (!needsUiFlush) return;
+          needsUiFlush = false;
+          const snapshot = streamedContent;
+
+          if (!botInserted) {
+            botInserted = true;
+            thoughtDurationMs = Math.max(
+              150,
+              Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - reqStart)
+            );
+            setIsLoading(false);
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: botMessageId,
+                role: "bot",
+                content: snapshot,
+                isStreaming: true,
+                reasoning: streamedReasoning || undefined,
+                thinkingSteps: dynamicSteps,
+                thinkingDurationMs: thoughtDurationMs,
+                showPdfCard: isPdfRequested,
+              },
+            ]);
+          } else {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === botMessageId ? { ...m, content: snapshot } : m))
+            );
+          }
+          scrollToBottom(false, true);
+        };
+
+        const scheduleStreamedUiFlush = () => {
+          needsUiFlush = true;
+          if (!botInserted) {
+            flushStreamedUi();
+            return;
+          }
+          if (rafId === null) {
+            if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+              rafId = window.requestAnimationFrame(flushStreamedUi);
+            } else {
+              flushStreamedUi();
+            }
+          }
+        };
+
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const events = buffer.split("\n\n");
+            buffer = events.pop() || "";
+
+            for (const evt of events) {
+              const line = evt.trim();
+              if (!line.startsWith("data:")) continue;
+              const jsonStr = line.slice(5).trim();
+              if (!jsonStr) continue;
+
+              try {
+                const payload = JSON.parse(jsonStr);
+
+                if (payload.type === "reasoning" && payload.delta) {
+                  streamedReasoning += payload.delta;
+                } else if (payload.type === "content" && payload.delta) {
+                  streamedContent += payload.delta;
+                  scheduleStreamedUiFlush();
+                } else if (payload.type === "done") {
+                  if (payload.modelUsed) modelUsed = payload.modelUsed;
+                  recovered = Boolean(payload.recovered);
+                }
+              } catch {
+                /* ignore malformed event */
+              }
+            }
+          }
+          if (needsUiFlush) {
+            flushStreamedUi();
+          }
+        } finally {
+          if (rafId !== null && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        }
+
+        const totalElapsedMs = Math.max(
+          1,
+          Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - reqStart)
+        );
+        const finalContent = finalizeAssistantContent(streamedContent);
+
+        if (!botInserted) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: botMessageId,
+              role: "bot",
+              content: finalContent,
+              isStreaming: false,
+              reasoning: streamedReasoning || undefined,
+              thinkingSteps: dynamicSteps,
+              thinkingDurationMs: totalElapsedMs,
+              showPdfCard: isPdfRequested,
+              meta: { modelUsed, recovered, latencyMs: totalElapsedMs },
+            },
+          ]);
+        } else {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === botMessageId
+                ? {
+                    ...m,
+                    content: finalContent,
+                    isStreaming: false,
+                    reasoning: streamedReasoning || undefined,
+                    showPdfCard: Boolean(m.showPdfCard || isPdfRequested),
+                    meta: { modelUsed, recovered, latencyMs: totalElapsedMs },
+                  }
+                : m
+            )
+          );
+        }
+        scrollToBottom(false, false);
+        return;
       }
-    } catch (error) {
+
+      // JSON Fallback path
+      const data = await response.json();
+      const elapsedMs = Math.max(
+        1,
+        Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - reqStart)
+      );
+      const finalContent = finalizeAssistantContent(data.message || data.reply || "");
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: botMessageId,
+          role: "bot",
+          content: finalContent,
+          isStreaming: false,
+          reasoning: data.reasoning || undefined,
+          thinkingSteps: dynamicSteps,
+          thinkingDurationMs: elapsedMs,
+          showPdfCard: isPdfRequested,
+          meta: {
+            ...data.meta,
+            latencyMs: data.meta?.latencyMs || elapsedMs,
+          },
+        },
+      ]);
+    } catch (error: any) {
+      if (error?.name === "AbortError") {
+        setMessages((prev) => prev.map((m) => (m.isStreaming ? { ...m, isStreaming: false } : m)));
+        showNotice("info", "Generation stopped.");
+        return;
+      }
       console.error("[LLM Error]:", error);
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${Date.now()}`,
           role: "bot",
-          content:
-            "⚠️ **Auto-Recovery Notice**: Connection issue detected. The system auto-recovered, please retry.",
+          content: "⚠️ **Connection Notice**: Unable to reach AI service right now. Please retry.",
         },
       ]);
     } finally {
       setIsLoading(false);
+      setActiveThinkingSteps([]);
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -597,23 +791,31 @@ export default function ChatPage() {
   };
 
   const resetChat = () => {
-    // Save the current conversation before starting fresh
     saveCurrentConversation();
+    abortControllerRef.current?.abort();
+    try { recognitionRef.current?.stop(); } catch { /* ignore */ }
+    setIsRecording(false);
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
     setSpeakingMessageId(null);
-    setMessages([initialMessage]);
+    setMessages([]);
     setInput("");
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
     setAttachments([]);
     setIsLoading(false);
-    // CRITICAL: Clear the active conversation ID so the next chat creates a NEW entry
+    setIsUploading(false);
+    setActiveThinkingSteps([]);
     setActiveConversationId(null);
+    isNearBottomRef.current = true;
+    setShowScrollToBottom(false);
   };
 
-  // Text-To-Speech Read Aloud
   const toggleSpeak = (id: string, text: string) => {
-    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    if (typeof window === "undefined" || !window.speechSynthesis) {
+      showNotice("info", "Text-to-speech is not supported in this browser.");
+      return;
+    }
 
     if (speakingMessageId === id) {
       window.speechSynthesis.cancel();
@@ -622,10 +824,11 @@ export default function ChatPage() {
     }
 
     window.speechSynthesis.cancel();
+    const activeLang = detectConversationLanguage(messagesRef.current);
     const cleanText = text.replace(/[\*\_#`~]/g, "");
     const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = activeLang === "en" ? "en-US" : "en-IN";
     utterance.rate = 1.0;
-
     utterance.onend = () => setSpeakingMessageId(null);
     utterance.onerror = () => setSpeakingMessageId(null);
 
@@ -633,16 +836,26 @@ export default function ChatPage() {
     window.speechSynthesis.speak(utterance);
   };
 
-  // Copy to Clipboard
-  const handleCopy = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
+  const handleCopy = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try { document.execCommand("copy"); } catch { /* ignore */ }
+      document.body.removeChild(textarea);
+    }
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Voice Speech Recognition
   const toggleRecording = () => {
     if (isRecording) {
+      try { recognitionRef.current?.stop(); } catch { /* ignore */ }
       setIsRecording(false);
       return;
     }
@@ -650,41 +863,47 @@ export default function ChatPage() {
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = true;
+    if (!SpeechRecognition) {
+      showNotice("info", "Voice dictation is unavailable on this browser. Type your query below.");
+      return;
+    }
 
-      recognition.onstart = () => setIsRecording(true);
-      recognition.onresult = (event: any) => {
-        const transcript = Array.from(event.results)
-          .map((result: any) => result[0].transcript)
-          .join("");
-        setInput(transcript);
-      };
-      recognition.onerror = () => setIsRecording(false);
-      recognition.onend = () => setIsRecording(false);
+    const activeLang = detectConversationLanguage(messagesRef.current);
+    const recognition = new SpeechRecognition();
+    recognition.lang = activeLang === "en" ? "en-US" : "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognitionRef.current = recognition;
 
-      try {
-        recognition.start();
-      } catch (e) {
-        setIsRecording(false);
-      }
-    } else {
-      setIsRecording(true);
-      setTimeout(() => {
-        setIsRecording(false);
-        setInput("I have a persistent headache and mild fever.");
-      }, 1000);
+    recognition.onstart = () => setIsRecording(true);
+    recognition.onresult = (event: any) => {
+      const transcript = Array.from(event.results)
+        .map((result: any) => result[0].transcript)
+        .join("");
+      setInput(transcript);
+    };
+    recognition.onerror = () => {
+      setIsRecording(false);
+      showNotice("error", "Microphone access was blocked or interrupted.");
+    };
+    recognition.onend = () => {
+      setIsRecording(false);
+      recognitionRef.current = null;
+    };
+
+    try {
+      recognition.start();
+    } catch {
+      setIsRecording(false);
+      showNotice("error", "Could not start voice dictation.");
     }
   };
 
-  // Single File Upload
   const handleSingleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setShowUploadMenu(false);
-    setIsLoading(true);
+    setIsUploading(true);
 
     try {
       if (file.name.match(/\.pdf$/i)) {
@@ -692,12 +911,15 @@ export default function ChatPage() {
         formData.append("file", file);
 
         const res = await fetch("/api/parse-pdf", { method: "POST", body: formData });
-        if (res.ok) {
-          const data = await res.json();
+        const data = await res.json();
+        if (res.ok && data.text) {
           setAttachments((prev) => [
             ...prev,
             { id: `file-${Date.now()}`, type: "file", name: file.name, content: data.text },
           ]);
+          showNotice("info", `Attached PDF: ${file.name}`);
+        } else {
+          showNotice("error", data.error || "Could not extract text from PDF.");
         }
       } else {
         const text = await file.text();
@@ -705,21 +927,22 @@ export default function ChatPage() {
           ...prev,
           { id: `file-${Date.now()}`, type: "file", name: file.name, content: text.substring(0, 5000) },
         ]);
+        showNotice("info", `Attached file: ${file.name}`);
       }
     } catch (err) {
       console.error("File upload error:", err);
+      showNotice("error", "Failed to read the selected file.");
     } finally {
-      setIsLoading(false);
+      setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
-  // Folder Upload (`webkitdirectory`)
   const handleFolderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
     setShowUploadMenu(false);
-    setIsLoading(true);
+    setIsUploading(true);
 
     try {
       const folderName = files[0].webkitRelativePath.split("/")[0] || "Uploaded Folder";
@@ -745,42 +968,42 @@ export default function ChatPage() {
           fileCount: validCount || files.length,
         },
       ]);
+      showNotice("info", `Attached folder: ${folderName}`);
     } catch (err) {
       console.error("Folder upload error:", err);
+      showNotice("error", "Failed to process selected folder.");
     } finally {
-      setIsLoading(false);
+      setIsUploading(false);
       if (folderInputRef.current) folderInputRef.current.value = "";
     }
   };
 
-  // Image Upload & Vision Analysis
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setShowUploadMenu(false);
-    setIsLoading(true);
+    setIsUploading(true);
 
     try {
       const formData = new FormData();
       formData.append("file", file);
 
       const res = await fetch("/api/analyze-image", { method: "POST", body: formData });
-      if (res.ok) {
-        const data = await res.json();
+      const data = await res.json();
+      if (res.ok && data.analysis) {
         setAttachments((prev) => [
           ...prev,
-          {
-            id: `img-${Date.now()}`,
-            type: "image",
-            name: file.name,
-            content: data.analysis,
-          },
+          { id: `img-${Date.now()}`, type: "image", name: file.name, content: data.analysis },
         ]);
+        showNotice("info", `Analyzed image: ${file.name}`);
+      } else {
+        showNotice("error", data.error || "Image analysis failed.");
       }
     } catch (err) {
       console.error("Image analysis error:", err);
+      showNotice("error", "Failed to analyze the uploaded image.");
     } finally {
-      setIsLoading(false);
+      setIsUploading(false);
       if (imageInputRef.current) imageInputRef.current.value = "";
     }
   };
@@ -789,539 +1012,509 @@ export default function ChatPage() {
     setAttachments((prev) => prev.filter((a) => a.id !== id));
   };
 
+  const isEmpty = messages.length === 0 && !isLoading;
+  const isStreamingAny = messages.some((m) => m.isStreaming);
+
   return (
-    <section className="relative h-[calc(100dvh-4.35rem-env(safe-area-inset-top))] sm:h-[calc(100dvh-4.6rem-env(safe-area-inset-top))] max-h-[calc(100dvh-4.35rem-env(safe-area-inset-top))] sm:max-h-[calc(100dvh-4.6rem-env(safe-area-inset-top))] bg-background overflow-hidden flex">
-      {/* ── Sidebar ── */}
-      <ChatSidebar
-        isOpen={sidebarOpen}
-        onToggle={() => setSidebarOpen(!sidebarOpen)}
-        conversations={conversations}
-        activeConversationId={activeConversationId}
-        onNewConversation={handleNewConversation}
-        onSelectConversation={handleSelectConversation}
-        onDeleteConversation={handleDeleteConversation}
-        onToggleStar={handleToggleStar}
-        onTogglePin={handleTogglePin}
-        onToggleArchive={handleToggleArchive}
-        onExportPDF={handleExportPDF}
-      />
+    <MotionConfig reducedMotion="user" transition={{ ease: [0.22, 1, 0.36, 1] }}>
+      <section className="relative h-chat-shell bg-background overflow-hidden flex">
+        {/* Sidebar */}
+        <ChatSidebar
+          isOpen={sidebarOpen}
+          onToggle={() => setSidebarOpen(!sidebarOpen)}
+          conversations={conversations}
+          activeConversationId={activeConversationId}
+          onNewConversation={handleNewConversation}
+          onSelectConversation={handleSelectConversation}
+          onDeleteConversation={handleDeleteConversation}
+          onToggleStar={handleToggleStar}
+          onTogglePin={handleTogglePin}
+          onToggleArchive={handleToggleArchive}
+          onExportPDF={handleExportPDF}
+        />
 
-      {/* ── Main Chat Panel ── */}
-      <div className={`flex-1 min-w-0 h-full flex flex-col overflow-hidden transition-all duration-300 ${sidebarOpen ? 'lg:ml-[300px]' : ''}`}>
-      <div className="container mx-auto max-w-5xl w-full pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] sm:px-6 py-2.5 sm:py-5 [@media(max-height:480px)]:py-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex flex-col flex-1 min-h-0 h-full overflow-hidden">
+        {/* Main ChatGPT/Claude-Style Open Canvas Panel */}
+        <div className={`flex-1 min-w-0 h-full flex flex-col overflow-hidden transition-[margin-left] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${sidebarOpen ? "lg:ml-[290px]" : ""}`}>
         
-        {/* TOP EMBEDDED LLM CONTROL BAR */}
-        <motion.div
-          initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="mb-2.5 sm:mb-4 [@media(max-height:480px)]:mb-1.5 shrink-0 rounded-2xl border border-border/20 bg-card/40 backdrop-blur-xl p-2.5 sm:p-4 [@media(max-height:480px)]:p-2 shadow-sm"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-            {/* Title & Status */}
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="relative shrink-0">
-                <div className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-gradient-to-br from-primary to-blue-700 flex items-center justify-center shadow-lg">
-                  <Brain className="h-5 w-5 text-white" />
-                </div>
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-sm sm:text-base font-bold text-foreground">AI Assistant</h1>
-                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
-                    <Radio className="h-2.5 w-2.5 animate-pulse text-emerald-400" /> Multi-Modal Neural
-                  </span>
-                </div>
-                <p className="text-[11px] sm:text-xs text-muted-foreground truncate [@media(max-height:480px)]:hidden">Files, Folders & Vision Image Analytics</p>
-              </div>
-            </div>
-
-            {/* Action Controls */}
-            <div className="flex items-center gap-2 shrink-0">
-              {/* Sidebar Toggle Button */}
-              <Button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                variant="outline"
-                size="sm"
-                className="h-10 sm:h-8 rounded-xl gap-1.5 px-3 text-xs hover:bg-cyan-500/10 hover:text-cyan-400 hover:border-cyan-500/20 transition-all hover:scale-105 active:scale-95"
-              >
-                <Menu className="h-3.5 w-3.5" />
-                History
-              </Button>
-
-              <Button
-                onClick={resetChat}
-                variant="outline"
-                size="sm"
-                className="h-10 sm:h-8 rounded-xl gap-1.5 px-3 text-xs hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/20 transition-all hover:scale-105 active:scale-95"
-              >
-                <RotateCcw className="h-3 w-3" />
-                New Chat
-              </Button>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* CHAT MESSAGES CONTAINER */}
-        <div
-          ref={chatContainerRef}
-          className="flex-1 min-h-0 overflow-y-auto scroll-ios rounded-2xl border border-border/30 bg-card/30 backdrop-blur-sm p-3 sm:p-6 mb-2.5 sm:mb-4 [@media(max-height:480px)]:mb-1.5 flex flex-col space-y-4 sm:space-y-6 custom-scrollbar"
-        >
-          <AnimatePresence initial={false}>
-            {messages.map((msg) => (
-              <motion.div
-                key={msg.id}
-                initial={{ opacity: 0, y: 15, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 25 }}
-                className={`flex gap-2.5 sm:gap-3 min-w-0 ${msg.role === "bot" ? "" : "flex-row-reverse"}`}
-              >
-                {/* Avatar */}
-                <div
-                  className={`shrink-0 h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center transition-all ${
-                    msg.role === "bot"
-                      ? "bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-400 text-white shadow-lg ring-2 ring-cyan-400/30"
-                      : "bg-muted text-foreground"
-                  }`}
-                >
-                  {msg.role === "bot" ? <Brain className="h-4 w-4 sm:h-5 sm:w-5 text-white animate-pulse" /> : <User className="h-4 w-4 sm:h-5 sm:w-5" />}
-                </div>
-
-                {/* Message Bubble & Content */}
-                <div className="min-w-0 max-w-[88%] sm:max-w-[80%] space-y-2">
-                  {/* Reasoning Trace Box */}
-                  {msg.reasoning && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      className="rounded-xl border border-violet-500/30 bg-violet-500/10 p-3 text-xs text-violet-200 shadow-sm"
-                    >
-                      <button
-                        onClick={() =>
-                          setExpandedReasoningId(expandedReasoningId === msg.id ? null : msg.id)
-                        }
-                        className="flex items-center justify-between w-full font-semibold text-violet-300 hover:text-violet-100 transition-colors"
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <Activity className="h-3.5 w-3.5 text-violet-400 animate-pulse" />
-                          Clinical Diagnostic Thought Process
-                        </span>
-                        {expandedReasoningId === msg.id ? (
-                          <ChevronUp className="h-3.5 w-3.5" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                      {expandedReasoningId === msg.id && (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="mt-2 pt-2 border-t border-violet-500/20 text-violet-300 font-mono text-[11px] leading-relaxed whitespace-pre-wrap"
-                        >
-                          {msg.reasoning}
-                        </motion.div>
-                      )}
-                    </motion.div>
-                  )}
-
-                  {/* Body Content with ChatGPT Streaming Typewriter */}
-                  <div
-                    className={`p-3 sm:p-4 rounded-2xl text-sm leading-relaxed shadow-sm transition-all break-words overflow-hidden ${
-                      msg.role === "bot"
-                        ? "bg-background border border-border/60 text-foreground rounded-tl-xs hover:border-border"
-                        : "bg-primary text-primary-foreground rounded-tr-xs shadow-primary/20"
-                    }`}
-                  >
-                    {msg.role === "bot" ? (
-                      msg.isStreaming ? (
-                        <StreamingText
-                          content={msg.content}
-                          onComplete={() => {
-                            setMessages((prev) =>
-                              prev.map((m) => (m.id === msg.id ? { ...m, isStreaming: false } : m))
-                            );
-                          }}
-                        />
-                      ) : (
-                        <FormattedMarkdown content={msg.content} />
-                      )
-                    ) : (
-                      <div className="whitespace-pre-wrap">{msg.content}</div>
-                    )}
-                  </div>
-
-                  {/* Interactive Inline PDF Document Card - Shows ONLY when user explicitly asks for a PDF */}
-                  {msg.role === "bot" && msg.showPdfCard === true && (
-                    <PdfDocumentCard
-                      title={conversations.find((c) => c.id === activeConversationId)?.title || "Clinical Report Summary"}
-                      messages={messages}
-                    />
-                  )}
-
-                  {/* User Actions Bar */}
-                  {msg.role === "user" && (
-                    <div className="flex justify-end text-[11px] text-muted-foreground px-1 pt-0.5">
-                      <button
-                        onClick={() => handleCopy(msg.id, msg.content)}
-                        className="flex items-center gap-1 hover:text-primary transition-colors"
-                        title="Copy message"
-                      >
-                        {copiedId === msg.id ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                        {copiedId === msg.id ? "Copied" : "Copy"}
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Bot Actions Bar */}
-                  {msg.role === "bot" && (
-                    <div className="space-y-2 pt-1">
-                      <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1">
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => toggleSpeak(msg.id, msg.content)}
-                            className="flex items-center gap-1 hover:text-primary transition-colors"
-                            title="Read Aloud"
-                          >
-                            {speakingMessageId === msg.id ? (
-                              <VolumeX className="h-3.5 w-3.5 text-red-400 animate-pulse" />
-                            ) : (
-                              <Volume2 className="h-3.5 w-3.5" />
-                            )}
-                            {speakingMessageId === msg.id ? "Stop" : "Listen"}
-                          </button>
-                          <button
-                            onClick={() => handleCopy(msg.id, msg.content)}
-                            className="flex items-center gap-1 hover:text-primary transition-colors"
-                            title="Copy message"
-                          >
-                            {copiedId === msg.id ? (
-                              <Check className="h-3.5 w-3.5 text-emerald-400" />
-                            ) : (
-                              <Copy className="h-3.5 w-3.5" />
-                            )}
-                            {copiedId === msg.id ? "Copied" : "Copy"}
-                          </button>
-                        </div>
-
-                        {msg.meta && (
-                          <div className="flex items-center gap-2 text-[10px] opacity-70">
-                            {msg.meta.modelUsed && (
-                              <span className="rounded bg-muted px-1.5 py-0.5 font-mono">
-                                {msg.meta.modelUsed}
-                              </span>
-                            )}
-                            {msg.meta.latencyMs && <span>{msg.meta.latencyMs}ms</span>}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Dynamic Contextual Follow-Up Suggestions (Minimal Pills) */}
-                      {!msg.isStreaming && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="pt-1.5 space-y-1.5"
-                        >
-                          <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                            <Sparkles className="h-2.5 w-2.5 text-cyan-400" /> Suggested Follow-ups
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {getFollowUpQueries(msg.content).map((q, qIdx) => (
-                              <button
-                                key={qIdx}
-                                onClick={() => handleSend(q)}
-                                className="flex items-center gap-1 rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-500/40 hover:scale-[1.01] active:scale-95 transition-all text-left shadow-xs"
-                              >
-                                <span>{q}</span>
-                                <ArrowUpRight className="h-3 w-3 shrink-0 opacity-75 text-cyan-400" />
-                              </button>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            ))}
-
-            {/* Small Typing Loading Indicator */}
-            {isLoading && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                className="flex items-center gap-3"
-              >
-                <div className="shrink-0 h-8 w-8 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-400 text-white shadow-md ring-2 ring-cyan-400/30 flex items-center justify-center">
-                  <Brain className="h-4 w-4 text-white animate-pulse" />
-                </div>
-                <div className="bg-muted/40 border border-border/30 px-3.5 py-2.5 rounded-2xl rounded-tl-xs flex items-center gap-1.5 shadow-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }}></span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }}></span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: "300ms" }}></span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* AI Brain Memory & Dynamic Clinical Templates (Minimal & Compact) */}
-          {messages.length === 1 && (
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15, duration: 0.3 }}
-              className="pt-4 mt-auto"
+        {/* Left Vertical Control Dock (concentric Antigravity style + smooth tactile feedback) */}
+        <div className="shrink-0 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-5 pt-2.5 pb-1 [@media(max-height:480px)]:pt-1.5">
+          <div className="inline-flex flex-col w-[184px] rounded-[13px] border border-border/55 dark:border-white/[0.08] bg-card/75 dark:bg-[#111827]/75 backdrop-blur-xl p-1 shadow-sm gap-0.5">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              aria-label="Toggle history sidebar"
+              className="w-full h-9 px-2.5 rounded-[9px] flex items-center justify-between text-[13px] font-medium text-foreground/90 hover:bg-muted/80 dark:hover:bg-white/[0.07] transition-colors duration-150 cursor-pointer touch-manipulation select-none"
             >
-              <div className="flex items-center justify-between gap-2 mb-2.5">
-                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <Brain className="h-3.5 w-3.5 text-cyan-400" /> Clinical Templates
-                </p>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[9px] font-semibold text-cyan-300">
-                  <Sparkles className="h-2.5 w-2.5 text-cyan-400" />
-                  Neural Brain Active
+              <span className="flex items-center gap-2 min-w-0">
+                <PanelLeft className="h-4 w-4 text-primary shrink-0" />
+                <span>History</span>
+              </span>
+              {conversations.length > 0 && (
+                <span className="rounded-[6px] bg-muted dark:bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground leading-none">
+                  {conversations.length}
                 </span>
-              </div>
+              )}
+            </motion.button>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {suggestedPrompts.map((prompt, i) => (
-                  <motion.button
-                    key={i}
-                    onClick={() => handleSend(prompt.text)}
-                    whileHover={{ scale: 1.01, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border/50 bg-card/70 hover:bg-card hover:border-cyan-500/30 hover:shadow-sm transition-all text-left min-w-0"
-                  >
-                    <span className="text-base shrink-0">{prompt.icon}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-semibold text-foreground group-hover:text-cyan-400 transition-colors truncate">
-                          {prompt.text}
-                        </span>
-                        {prompt.tag && (
-                          <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 shrink-0">
-                            {prompt.tag}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[10px] text-muted-foreground/80 truncate mt-0.5">
-                        {prompt.desc}
-                      </p>
-                    </div>
-                  </motion.button>
-                ))}
-              </div>
-            </motion.div>
-          )}
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              onClick={resetChat}
+              title="New Conversation"
+              className="w-full h-9 px-2.5 rounded-[9px] flex items-center gap-2 text-[13px] font-medium text-foreground bg-muted/45 dark:bg-white/[0.04] hover:bg-primary/10 hover:text-primary dark:hover:bg-white/[0.09] dark:hover:text-white border border-border/40 dark:border-white/[0.07] transition-colors duration-150 cursor-pointer touch-manipulation select-none"
+            >
+              <Plus className="h-4 w-4 shrink-0" />
+              <span className="truncate">New Conversation</span>
+            </motion.button>
+          </div>
         </div>
 
-        {/* INPUT & CHATGPT-STYLE MULTI-ATTACHMENT AREA */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="relative shrink-0"
-        >
-          {/* Live Predictive Search Suggestions Pop-Up Box (While Typing) */}
-          <SearchSuggestionsPopup
-            input={input}
-            isVisible={!isLoading && input.trim().length > 0}
-            onSelectSuggestion={(selectedQuery) => {
-              setInput("");
-              handleSend(selectedQuery);
-            }}
-          />
-          {/* Multi-Attachment Preview Bar */}
-          <AnimatePresence>
-            {attachments.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="mb-2 flex flex-wrap gap-2 overflow-hidden"
-              >
-                {attachments.map((att) => (
-                  <motion.div
-                    key={att.id}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs text-primary shadow-sm"
-                  >
-                    {att.type === "file" && <FileText className="h-4 w-4" />}
-                    {att.type === "folder" && <FolderUp className="h-4 w-4 text-amber-400" />}
-                    {att.type === "image" && <ImageIcon className="h-4 w-4 text-emerald-400" />}
-                    <span className="truncate max-w-[160px] font-medium">{att.name}</span>
-                    {att.fileCount && (
-                      <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold">
-                        {att.fileCount} files
-                      </span>
-                    )}
-                    <button
-                      onClick={() => removeAttachment(att.id)}
-                      className="hover:text-red-400 transition-colors"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Hidden File Inputs */}
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleSingleFileUpload}
-            className="hidden"
-            accept=".pdf,.doc,.docx,.txt,.json,.csv,.md"
-          />
-          <input
-            type="file"
-            ref={folderInputRef}
-            onChange={handleFolderUpload}
-            className="hidden"
-            //@ts-ignore
-            webkitdirectory="true"
-            directory=""
-          />
-          <input
-            type="file"
-            ref={imageInputRef}
-            onChange={handleImageUpload}
-            className="hidden"
-            accept="image/*"
-          />
-
-          {/* ChatGPT Popover Upload Menu */}
-          <AnimatePresence>
-            {showUploadMenu && (
-              <motion.div
-                ref={uploadMenuRef}
-                initial={{ opacity: 0, y: 12, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 12, scale: 0.95 }}
-                transition={{ duration: 0.2, type: "spring", stiffness: 400, damping: 25 }}
-                className="absolute bottom-16 left-1 sm:left-2 z-50 w-[min(15rem,calc(100vw-2rem))] rounded-2xl border border-border/70 bg-card/95 backdrop-blur-xl p-2 shadow-2xl space-y-1"
-              >
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2.5 text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-all text-left group"
-                >
-                  <FileText className="h-4 w-4 text-blue-400 group-hover:scale-110 transition-transform" />
-                  Upload Files (PDF, DOCX, TXT)
-                </button>
-                <button
-                  onClick={() => folderInputRef.current?.click()}
-                  className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2.5 text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-all text-left group"
-                >
-                  <FolderUp className="h-4 w-4 text-amber-400 group-hover:scale-110 transition-transform" />
-                  Upload Folder (Project/Docs)
-                </button>
-                <button
-                  onClick={() => imageInputRef.current?.click()}
-                  className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2.5 text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-all text-left group"
-                >
-                  <ImageIcon className="h-4 w-4 text-emerald-400 group-hover:scale-110 transition-transform" />
-                  Upload Image (Scan/Prescription)
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Main ChatGPT Input Bar */}
+        {/* Scrollable Message Reading Canvas */}
+        <div className="relative flex-1 min-h-0 flex flex-col">
           <div
-            className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-2xl border bg-card/80 backdrop-blur-sm shadow-lg transition-all ${
-              isRecording
-                ? "border-red-500/50 ring-2 ring-red-500/30"
-                : "border-border/30 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20"
-            }`}
+            ref={chatContainerRef}
+            onScroll={handleChatScroll}
+            className="flex-1 min-h-0 overflow-y-auto scroll-ios custom-scrollbar"
           >
-            <button
-              type="button"
-              onClick={() => setShowUploadMenu(!showUploadMenu)}
-              className={`shrink-0 h-11 w-11 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center transition-all ${
-                showUploadMenu
-                  ? "bg-primary text-white shadow-md rotate-45"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-              title="Add Files, Folders or Images"
-            >
-              <Plus className="h-5 w-5 transition-transform" />
-            </button>
+            <div className="mx-auto max-w-3xl w-full min-h-full pl-[max(0.875rem,env(safe-area-inset-left))] pr-[max(0.875rem,env(safe-area-inset-right))] sm:px-6 py-4 sm:py-6 flex flex-col">
+              
+              {/* Minimal Clean Empty Welcome State */}
+              {isEmpty ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="my-auto py-4 flex flex-col items-center text-center px-2"
+                >
+                  <MedAssistGptLogo size="hero" className="mb-4" />
+                  <h2 className="text-[22px] sm:text-[28px] font-bold tracking-tight text-foreground leading-tight">
+                    Welcome to{" "}
+                    <span className="bg-gradient-to-r from-blue-600 via-cyan-500 to-indigo-600 dark:from-blue-400 dark:via-cyan-300 dark:to-indigo-400 bg-clip-text text-transparent">
+                      MedAssist GPT
+                    </span>
+                  </h2>
+                  <p className="text-[13px] sm:text-[15px] text-muted-foreground/90 mt-2 max-w-[300px] sm:max-w-md leading-relaxed">
+                    How can I help with your health today? Ask about symptoms, medications, lab reports, or clinical guidance.
+                  </p>
+                </motion.div>
+              ) : (
+                <div className="space-y-6 pb-4">
+                  <AnimatePresence initial={false}>
+                    {messages.map((msg, idx) => {
+                      const isLatestBot =
+                        msg.role === "bot" &&
+                        idx === messages.length - 1 &&
+                        !msg.isStreaming &&
+                        !isLoading;
 
-            <input
-              type="text"
-              enterKeyHint="send"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              disabled={isLoading || isRecording}
-              placeholder={
-                isLoading
-                  ? "Generating response..."
-                  : isRecording
-                  ? "Listening to voice input..."
-                  : "Describe symptoms or ask AI..."
-              }
-              className={`flex-1 min-w-0 bg-transparent text-base md:text-sm placeholder:text-muted-foreground/60 focus:outline-none py-2.5 px-2 disabled:opacity-50 ${
-                isRecording ? "text-red-500 font-medium animate-pulse" : ""
-              }`}
+                      if (msg.role === "user") {
+                        return (
+                          <motion.div
+                            key={msg.id}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.18 }}
+                            className="flex flex-col items-end group"
+                          >
+                            <div className="max-w-[88%] sm:max-w-[75%] rounded-2xl rounded-br-sm bg-primary text-primary-foreground px-3.5 py-2.5 text-[14.5px] sm:text-[15px] leading-relaxed shadow-xs whitespace-pre-wrap break-words">
+                              {msg.content}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(msg.id, msg.content)}
+                              className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity px-1"
+                              title="Copy"
+                            >
+                              {copiedId === msg.id ? (
+                                <Check className="h-3 w-3 text-emerald-500" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                              <span>{copiedId === msg.id ? "Copied" : "Copy"}</span>
+                            </button>
+                          </motion.div>
+                        );
+                      }
+
+                      // Full-Width Borderless ChatGPT / Claude AI Output
+                      return (
+                        <motion.div
+                          key={msg.id}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                          className="w-full min-w-0 space-y-2"
+                        >
+                          {/* Minimal Inline Header + Collapsible Thought Duration */}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <MedAssistGptLogo size="sm" />
+                            <span className="text-xs font-semibold text-foreground/90">MedAssist GPT</span>
+                          </div>
+
+                          <CompletedThoughtAccordion
+                            durationMs={msg.thinkingDurationMs || msg.meta?.latencyMs}
+                            steps={msg.thinkingSteps}
+                            reasoning={msg.reasoning}
+                          />
+
+                          {/* Open Full-Width Formatted Output */}
+                          <div className="w-full min-w-0 text-foreground">
+                            <FormattedMarkdown content={msg.content} />
+                            {msg.isStreaming && (
+                              <span
+                                aria-hidden="true"
+                                className="inline-block w-1.5 h-4 ml-1 align-middle bg-primary animate-pulse rounded-xs"
+                              />
+                            )}
+                          </div>
+
+                          {msg.showPdfCard === true && !msg.isStreaming && (
+                            <div className="pt-1">
+                              <PdfDocumentCard
+                                title={
+                                  conversations.find((c) => c.id === activeConversationId)?.title ||
+                                  messages.find((m) => m.role === "user")?.content ||
+                                  "Clinical Report Summary"
+                                }
+                                messages={messages}
+                              />
+                            </div>
+                          )}
+
+                          {/* Quiet Action Strip */}
+                          {!msg.isStreaming && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-muted-foreground">
+                              <div className="flex items-center gap-3">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSpeak(msg.id, msg.content)}
+                                  className="inline-flex items-center gap-1 hover:text-foreground transition-colors py-1"
+                                >
+                                  {speakingMessageId === msg.id ? (
+                                    <VolumeX className="h-3.5 w-3.5 text-red-500" />
+                                  ) : (
+                                    <Volume2 className="h-3.5 w-3.5" />
+                                  )}
+                                  <span>{speakingMessageId === msg.id ? "Stop" : "Listen"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopy(msg.id, msg.content)}
+                                  className="inline-flex items-center gap-1 hover:text-foreground transition-colors py-1"
+                                >
+                                  {copiedId === msg.id ? (
+                                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                  ) : (
+                                    <Copy className="h-3.5 w-3.5" />
+                                  )}
+                                  <span>{copiedId === msg.id ? "Copied" : "Copy"}</span>
+                                </button>
+                              </div>
+
+                              {msg.meta && (
+                                <div className="flex items-center gap-2 text-[10px] opacity-65">
+                                  {msg.meta.modelUsed && (
+                                    <span className="font-mono hidden sm:inline">{msg.meta.modelUsed}</span>
+                                  )}
+                                  {msg.meta.latencyMs && <span>{msg.meta.latencyMs}ms</span>}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Sleek Follow-up Chips ONLY on Latest Reply */}
+                          {isLatestBot && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {getFollowUpQueries(msg.content, detectConversationLanguage(messages)).map((q, qIdx) => (
+                                <button
+                                  key={qIdx}
+                                  type="button"
+                                  onClick={() => handleSend(q)}
+                                  className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 hover:bg-muted px-3 py-1.5 text-[11px] font-medium text-foreground/90 transition-colors active:scale-95"
+                                >
+                                  <span>{q}</span>
+                                  <ArrowUpRight className="h-3 w-3 opacity-60" />
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
+
+                  {/* Live Left-Side Claude 3-Point Wave Thinking Pill (before first streamed chunk) */}
+                  {isLoading && (
+                    <LiveThinkingBubble
+                      steps={
+                        activeThinkingSteps.length > 0
+                          ? activeThinkingSteps
+                          : buildDynamicThinkingSteps(input)
+                      }
+                      onProgress={() => scrollToBottom(false, true)}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Floating Scroll-to-Latest Button */}
+          <AnimatePresence>
+            {showScrollToBottom && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, scale: 0.85, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.85, y: 6 }}
+                onClick={() => {
+                  isNearBottomRef.current = true;
+                  setShowScrollToBottom(false);
+                  scrollToBottom(true);
+                }}
+                aria-label="Scroll to latest message"
+                className="absolute bottom-3 right-3 sm:right-6 z-20 h-9 w-9 rounded-full bg-background/95 border border-border shadow-md flex items-center justify-center text-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+              >
+                <ArrowDown className="h-4 w-4" />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Clean Bottom ChatGPT / Claude Composer */}
+        <div className="shrink-0 bg-background/90 backdrop-blur-md pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <div className="relative mx-auto max-w-3xl w-full pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6">
+            <SearchSuggestionsPopup
+              input={input}
+              isVisible={!isLoading && !isUploading && input.trim().length > 0}
+              onSelectSuggestion={(selectedQuery) => {
+                setInput("");
+                if (textareaRef.current) textareaRef.current.style.height = "auto";
+                handleSend(selectedQuery);
+              }}
             />
 
-            {/* Voice Recording Button & Soundwave Visualizer */}
-            {isRecording ? (
-              <div className="flex items-center gap-1 px-2 shrink-0">
-                <span className="h-4 w-1 bg-red-500 rounded-full animate-bounce" style={{ animationDelay: "0ms" }}></span>
-                <span className="h-6 w-1 bg-red-500 rounded-full animate-bounce" style={{ animationDelay: "150ms" }}></span>
-                <span className="h-3 w-1 bg-red-500 rounded-full animate-bounce" style={{ animationDelay: "300ms" }}></span>
+            <AnimatePresence>
+              {(statusNotice || isUploading) && (
+                <motion.div
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  className={`mb-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs ${
+                    statusNotice?.type === "error"
+                      ? "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-300"
+                      : "border-primary/30 bg-primary/10 text-primary"
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0 truncate">
+                    {isUploading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
+                    ) : (
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                    <span className="truncate">
+                      {isUploading ? "Processing attachment..." : statusNotice?.text}
+                    </span>
+                  </span>
+                  {statusNotice && !isUploading && (
+                    <button type="button" onClick={() => setStatusNotice(null)} aria-label="Dismiss notice">
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {attachments.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mb-2 flex flex-wrap gap-1.5 overflow-hidden"
+                >
+                  {attachments.map((att) => (
+                    <span
+                      key={att.id}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary"
+                    >
+                      {att.type === "file" && <FileText className="h-3.5 w-3.5" />}
+                      {att.type === "folder" && <FolderUp className="h-3.5 w-3.5" />}
+                      {att.type === "image" && <ImageIcon className="h-3.5 w-3.5" />}
+                      <span className="truncate max-w-[140px] font-medium">{att.name}</span>
+                      <button type="button" onClick={() => removeAttachment(att.id)} aria-label={`Remove ${att.name}`}>
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleSingleFileUpload}
+              className="hidden"
+              accept=".pdf,.doc,.docx,.txt,.json,.csv,.md"
+            />
+            <input
+              type="file"
+              ref={folderInputRef}
+              onChange={handleFolderUpload}
+              className="hidden"
+              //@ts-ignore
+              webkitdirectory="true"
+              directory=""
+            />
+            <input
+              type="file"
+              ref={imageInputRef}
+              onChange={handleImageUpload}
+              className="hidden"
+              accept="image/*"
+            />
+
+            <AnimatePresence>
+              {showUploadMenu && (
+                <motion.div
+                  ref={uploadMenuRef}
+                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  className="origin-bottom-left will-change-transform absolute bottom-16 left-3 sm:left-6 z-50 w-[min(15rem,calc(100vw-2rem))] rounded-2xl border border-border/70 bg-card/95 backdrop-blur-xl p-1.5 shadow-xl space-y-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-foreground hover:bg-muted text-left transition-colors duration-150 touch-manipulation cursor-pointer active:scale-[0.98]"
+                  >
+                    <FileText className="h-4 w-4 text-blue-500" />
+                    Upload Files (PDF, TXT)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => folderInputRef.current?.click()}
+                    className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-foreground hover:bg-muted text-left transition-colors duration-150 touch-manipulation cursor-pointer active:scale-[0.98]"
+                  >
+                    <FolderUp className="h-4 w-4 text-amber-500" />
+                    Upload Folder
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => imageInputRef.current?.click()}
+                    className="flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-foreground hover:bg-muted text-left transition-colors duration-150 touch-manipulation cursor-pointer active:scale-[0.98]"
+                  >
+                    <ImageIcon className="h-4 w-4 text-emerald-500" />
+                    Upload Image (Scan/Rx)
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Pill Input Composer */}
+            <div
+              onClick={(e) => {
+                if (!(e.target as HTMLElement).closest("button, textarea")) {
+                  textareaRef.current?.focus();
+                }
+              }}
+              className={`flex items-end gap-1.5 p-1.5 rounded-[22px] border bg-card/90 shadow-sm transition-[border-color,box-shadow] duration-150 ease-out cursor-text ${
+                isRecording
+                  ? "border-red-500/50 ring-2 ring-red-500/25"
+                  : "border-border/60 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15"
+              }`}
+            >
+              <button
+                type="button"
+                data-upload-toggle
+                onClick={() => setShowUploadMenu((prev) => !prev)}
+                disabled={isUploading}
+                className={`shrink-0 h-9 w-9 rounded-full flex items-center justify-center transition-all duration-150 touch-manipulation cursor-pointer active:scale-95 ${
+                  showUploadMenu
+                    ? "bg-primary text-primary-foreground rotate-45"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+                aria-label="Add Files, Folders or Images"
+              >
+                <Plus className="h-4.5 w-4.5" />
+              </button>
+
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                enterKeyHint="send"
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  e.target.style.height = "auto";
+                  e.target.style.height = `${Math.min(e.target.scrollHeight, 112)}px`;
+                }}
+                onKeyDown={handleKeyDown}
+                disabled={isLoading || isRecording || isUploading}
+                placeholder={
+                  isUploading
+                    ? "Processing..."
+                    : isRecording
+                    ? "Listening..."
+                    : "Ask MedAssist GPT..."
+                }
+                className={`flex-1 min-w-0 resize-none max-h-28 overflow-y-auto scroll-ios bg-transparent text-base md:text-sm leading-6 placeholder:text-muted-foreground/60 focus:outline-none py-1.5 px-1.5 disabled:opacity-50 ${
+                  isRecording ? "text-red-500 font-medium" : ""
+                }`}
+              />
+
+              {isRecording ? (
                 <button
                   type="button"
                   onClick={toggleRecording}
-                  className="ml-1 text-xs font-bold text-red-500 hover:underline min-h-[36px] px-1.5"
+                  className="shrink-0 h-9 px-2.5 rounded-full bg-red-500/15 text-red-500 text-xs font-semibold touch-manipulation cursor-pointer active:scale-95 transition-transform"
                 >
                   Stop
                 </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={toggleRecording}
-                className="shrink-0 h-11 w-11 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-                title="Voice Speech Typing"
-              >
-                <Mic className="h-5 w-5" />
-              </button>
-            )}
-
-            <Button
-              onClick={() => handleSend()}
-              disabled={isLoading || (!input.trim() && attachments.length === 0) || isRecording}
-              className="shrink-0 h-11 w-11 sm:h-10 sm:w-10 rounded-xl bg-primary hover:bg-primary/90 shadow-md transition-all hover:scale-105 active:scale-95 p-0 disabled:opacity-50"
-            >
-              {isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
-                <Send className="h-5 w-5" />
+                <button
+                  type="button"
+                  onClick={toggleRecording}
+                  disabled={isLoading || isUploading}
+                  className="shrink-0 h-9 w-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-150 touch-manipulation cursor-pointer active:scale-95 disabled:opacity-40"
+                  aria-label="Voice Speech Typing"
+                >
+                  <Mic className="h-4.5 w-4.5" />
+                </button>
               )}
-            </Button>
-          </div>
 
-          <div className="flex items-center justify-center gap-1.5 mt-2 [@media(max-height:480px)]:hidden">
-            <Shield className="h-3 w-3 text-muted-foreground/50 shrink-0" />
-            <p className="text-[10px] text-muted-foreground/50 text-center">
-              Encrypted & Private. MedAssist AI provides clinical guidance, not professional diagnosis.
+              {isLoading || isStreamingAny ? (
+                <Button
+                  type="button"
+                  onClick={handleStopGeneration}
+                  aria-label="Stop response"
+                  className="shrink-0 h-9 w-9 rounded-full bg-destructive hover:bg-destructive/90 text-white p-0 touch-manipulation cursor-pointer active:scale-95 transition-transform"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={() => handleSend()}
+                  disabled={(!input.trim() && attachments.length === 0) || isRecording || isUploading}
+                  aria-label="Send message"
+                  className="shrink-0 h-9 w-9 rounded-full bg-primary hover:bg-primary/90 p-0 touch-manipulation cursor-pointer active:scale-95 transition-transform disabled:opacity-40"
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+
+            <p className="mt-1.5 text-[10px] text-muted-foreground/60 text-center truncate [@media(max-height:480px)]:hidden">
+              Clinical AI guidance only • Not a substitute for medical care
             </p>
           </div>
-        </motion.div>
-
+        </div>
       </div>
-      </div>
-    </section>
+      </section>
+    </MotionConfig>
   );
 }

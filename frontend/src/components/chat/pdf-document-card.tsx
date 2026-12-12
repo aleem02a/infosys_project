@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -32,9 +32,23 @@ export function PdfDocumentCard({ title, messages, timestamp }: PdfDocumentCardP
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!isPreviewOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsPreviewOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isPreviewOpen]);
+
   const cleanTitle = (title || "Clinical Consultation Summary").substring(0, 45);
   const dateStr = timestamp || new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const refCode = `MD-PDF-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+  const refCode = useMemo(() => {
+    const seed = `${cleanTitle.length}-${messages.length}-${cleanTitle.charCodeAt(0) || 77}`;
+    let hash = 0;
+    for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+    return `MD-${hash.toString(36).toUpperCase().padStart(5, "0").slice(0, 5)}`;
+  }, [cleanTitle, messages.length]);
 
   const handleDownload = async () => {
     setIsDownloading(true);

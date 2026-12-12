@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { detectLanguageFromText } from "@/lib/chat-language";
 import {
   Search,
   Sparkles,
@@ -22,7 +23,11 @@ interface Props {
   onSelectSuggestion: (text: string) => void;
 }
 
-export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }: Props) {
+export function SearchSuggestionsPopup({
+  input,
+  isVisible,
+  onSelectSuggestion,
+}: Props) {
   const [activeTab, setActiveTab] = useState<"all" | "symptoms" | "drugs" | "labs">("all");
 
   if (!isVisible || !input.trim()) return null;
@@ -30,10 +35,18 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
   const text = input.trim();
   const lower = text.toLowerCase();
 
-  // Detect input category dynamically
-  const isSymptom = /symptom|pain|headache|fever|cough|rash|nausea|dizzy|chest|fatigue|sore|vomit|cramp/i.test(lower);
-  const isDrug = /drug|medication|pill|dose|metformin|aspirin|lisinopril|ibuprofen|amoxicillin|statin|tylenol|antibiotic/i.test(lower);
-  const isLab = /blood|lab|test|glucose|lipid|cholesterol|hemoglobin|cbc|thyroid|creatinine|report/i.test(lower);
+  // Detect input category dynamically (English, Hinglish, and Tenglish symptom/drug/lab terms)
+  const isSymptom = /symptom|pain|headache|fever|cough|rash|nausea|dizzy|chest|fatigue|sore|vomit|cramp|bukhar|bukhaar|dard|sar|pet|khansi|jukam|chakkar|ulti|jwaram|jvaram|noppi|thala|kadupu|daggu|jalubu/i.test(lower);
+  const isDrug = /drug|medication|pill|dose|metformin|aspirin|lisinopril|ibuprofen|amoxicillin|statin|tylenol|antibiotic|dawai|dawa|goli|tablet|mandulu|mandu/i.test(lower);
+  const isLab = /blood|lab|test|glucose|lipid|cholesterol|hemoglobin|cbc|thyroid|creatinine|report|khoon|jaanch|raktam/i.test(lower);
+
+  const detectedLang = detectLanguageFromText(text);
+  const langPromptSuffix =
+    detectedLang === "en-hi"
+      ? " (reply in English-Hindi Hinglish alphabets)"
+      : detectedLang === "en-te"
+        ? " (reply in English-Telugu Tenglish alphabets)"
+        : "";
 
   // Generate contextual suggestions dynamically
   const allSuggestions = [
@@ -46,7 +59,7 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
       iconColor: "from-amber-500 to-orange-600",
       title: `Analyze symptoms: "${text}"`,
       desc: "AI triage analysis, severity rating & emergency red flags check",
-      query: `Analyze my symptoms in detail: ${text}`,
+      query: `Analyze my symptoms in detail: ${text}${langPromptSuffix}`,
     },
     {
       category: "symptoms",
@@ -56,7 +69,7 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
       iconColor: "from-red-500 to-rose-600",
       title: `Emergency warning signs for "${text}"`,
       desc: "Identify critical symptoms requiring immediate urgent care",
-      query: `What emergency warning signs for ${text} require urgent medical care?`,
+      query: `What emergency warning signs for ${text} require urgent medical care?${langPromptSuffix}`,
     },
 
     // Drug Safety & Interactions
@@ -68,7 +81,7 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
       iconColor: "from-cyan-500 to-blue-600",
       title: `Check drug interactions for "${text}"`,
       desc: "Cross-reference potential medication conflicts & side effects",
-      query: `Check drug interactions and contraindications for ${text}`,
+      query: `Check drug interactions and contraindications for ${text}${langPromptSuffix}`,
     },
     {
       category: "drugs",
@@ -102,7 +115,7 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
       iconColor: "from-violet-500 to-fuchsia-600",
       title: `Clinical guidance on "${text}"`,
       desc: "Retrieve evidence-based medical dataset insights & recommendations",
-      query: `Provide a comprehensive clinical overview of ${text}`,
+      query: `Provide a comprehensive clinical overview of ${text}${langPromptSuffix}`,
     },
   ];
 
@@ -120,25 +133,25 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0, y: 12, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.97 }}
-        transition={{ duration: 0.22, ease: "easeOut" }}
-        className="z-[90] mb-3 w-full rounded-2xl border border-cyan-500/30 bg-[#090d16]/95 backdrop-blur-2xl p-3 shadow-[0_0_35px_rgba(6,182,212,0.12)] space-y-2 ring-1 ring-cyan-500/20 overflow-hidden"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute bottom-full left-0 right-0 z-[90] mb-2 max-h-[45dvh] overflow-y-auto scroll-ios custom-scrollbar origin-bottom w-full rounded-[14px] border border-cyan-500/30 bg-card/95 dark:bg-[#090d16]/95 backdrop-blur-2xl p-2.5 sm:p-3 shadow-[0_12px_36px_rgba(6,182,212,0.16)] space-y-2 ring-1 ring-cyan-500/20"
       >
         {/* Top Bar Header & Category Filter Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 border-b border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 border-b border-border/50 dark:border-white/10">
           <div className="flex items-center gap-2">
             <div className="h-5 w-5 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-md">
               <Zap className="h-3 w-3 text-white animate-pulse" />
             </div>
-            <span className="text-[11px] font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-              Predictive Clinical Intelligence
+            <span className="text-[11px] font-bold text-cyan-700 dark:text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
+              Predictive Intelligence
             </span>
           </div>
 
           {/* Quick Category Filter Pills */}
-          <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded-lg border border-white/5">
+          <div className="flex items-center gap-1 bg-muted/60 dark:bg-white/5 p-0.5 rounded-lg border border-border/40 dark:border-white/5">
             {(
               [
                 { id: "all", label: "All" },
@@ -153,8 +166,8 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all ${
                   activeTab === tab.id
-                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 shadow-sm"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                    ? "bg-cyan-500/15 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300 border border-cyan-500/30 shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/5"
                 }`}
               >
                 {tab.label}
@@ -175,19 +188,19 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.15, delay: idx * 0.04 }}
                 onClick={() => onSelectSuggestion(item.query)}
-                className="flex items-center justify-between w-full p-2.5 rounded-xl hover:bg-gradient-to-r hover:from-cyan-500/10 hover:via-blue-500/5 hover:to-transparent border border-transparent hover:border-cyan-500/30 transition-all text-left group active:scale-[0.99]"
+                className="flex items-center justify-between w-full p-2 rounded-[10px] hover:bg-gradient-to-r hover:from-cyan-500/10 hover:via-blue-500/5 hover:to-transparent border border-transparent hover:border-cyan-500/30 transition-all text-left group active:scale-[0.99]"
               >
-                <div className="flex items-start gap-3 min-w-0 flex-1 pr-2">
+                <div className="flex items-start gap-2.5 min-w-0 flex-1 pr-2">
                   {/* Glowing Category Icon */}
                   <div
-                    className={`shrink-0 h-8 w-8 rounded-xl bg-gradient-to-br ${item.iconColor} flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform mt-0.5`}
+                    className={`shrink-0 h-8 w-8 rounded-[8px] bg-gradient-to-br ${item.iconColor} flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform mt-0.5`}
                   >
                     <Icon className="h-4 w-4" />
                   </div>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                      <span className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors truncate">
+                      <span className="text-xs font-bold text-foreground group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors truncate">
                         {item.title}
                       </span>
                       <span
@@ -196,13 +209,13 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
                         {item.badge}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-400 group-hover:text-slate-300 transition-colors truncate">
+                    <p className="text-[11px] text-muted-foreground group-hover:text-foreground/80 transition-colors truncate">
                       {item.desc}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0 text-slate-500 group-hover:text-cyan-400 transition-colors">
+                <div className="flex items-center gap-1 shrink-0 text-muted-foreground group-hover:text-cyan-500 transition-colors">
                   <span className="text-[10px] font-medium hidden sm:inline opacity-0 group-hover:opacity-100 transition-opacity">
                     Ask AI
                   </span>
@@ -214,11 +227,11 @@ export function SearchSuggestionsPopup({ input, isVisible, onSelectSuggestion }:
         </div>
 
         {/* Footer Hint */}
-        <div className="flex items-center justify-between px-2 pt-1 border-t border-white/5 text-[10px] text-slate-500">
+        <div className="hidden sm:flex items-center justify-between px-2 pt-1 border-t border-border/40 dark:border-white/5 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-1">
             <CornerDownLeft className="h-3 w-3 text-cyan-500/70" /> Select a suggestion or press Enter
           </span>
-          <span className="text-cyan-400/80 font-medium">MedAssist Neural Search v2.0</span>
+          <span className="text-cyan-600 dark:text-cyan-400/80 font-medium">MedAssist Neural Search v2.0</span>
         </div>
       </motion.div>
     </AnimatePresence>
